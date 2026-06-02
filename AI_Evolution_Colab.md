@@ -1147,22 +1147,118 @@ update_display(False)
 * **해당 모델의 한계점:** 초기의 기계식 뉴런 구조는 가중치를 스스로 수정·학습할 수 있는 가중치 최적화 학습 알고리즘이 결여되어 있었음.
 
 ```python
-# [Code Example] 인공 뉴런의 기본 연산 (가중합 및 활성화 함수)
-import torch
+# [Code Example] 인공 뉴런의 단일 계산 노드 및 활성화 함수 임계 매핑 시뮬레이터
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display, HTML
 
-# 입력 피처(X)와 가중치(w), 편향(b) 정의
-X = torch.tensor([0.5, 0.8])
-w = torch.tensor([0.4, -0.2])
-b = torch.tensor(-0.1)
+def draw_neuron_chart(x1, x2, w1, w2, bias, activation_name):
+    # 가중합 계산
+    net_input = x1 * w1 + x2 * w2 + bias
+    
+    # 활성화 함수 값 계산
+    if activation_name == 'Sigmoid':
+        act_val = 1 / (1 + np.exp(-net_input))
+        act_func = lambda z: 1 / (1 + np.exp(-z))
+    elif activation_name == 'ReLU':
+        act_val = max(0.0, net_input)
+        act_func = lambda z: np.maximum(0, z)
+    else: # Tanh
+        act_val = np.tanh(net_input)
+        act_func = lambda z: np.tanh(z)
+        
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    fig.patch.set_facecolor('#0f172a')
+    
+    # 1. 뉴런 네트워크 다이어그램 (좌측)
+    ax_net = axes[0]
+    ax_net.set_facecolor('#1e293b')
+    ax_net.axis('off')
+    
+    # 노드 좌표 정의
+    nodes = {
+        'x1': (0.1, 0.7),
+        'x2': (0.1, 0.3),
+        'neuron': (0.5, 0.5),
+        'out': (0.9, 0.5)
+    }
+    
+    # 노드 그리기
+    # 입력 노드
+    ax_net.scatter([nodes['x1'][0], nodes['x2'][0]], [nodes['x1'][1], nodes['x2'][1]], color='#38bdf8', s=800, edgecolor='white', linewidth=2, zorder=5)
+    ax_net.text(nodes['x1'][0], nodes['x1'][1], f"x1\n{x1:.1f}", ha='center', va='center', color='white', fontweight='bold', fontsize=10)
+    ax_net.text(nodes['x2'][0], nodes['x2'][1], f"x2\n{x2:.1f}", ha='center', va='center', color='white', fontweight='bold', fontsize=10)
+    
+    # 가중치 결합선 그리기
+    # w1 결합선 (두께는 가중치 절대값에 비례, 양수 파랑, 음수 빨강)
+    color_w1 = '#60a5fa' if w1 >= 0 else '#f87171'
+    width_w1 = max(1.0, abs(w1) * 3)
+    ax_net.annotate('', xy=nodes['neuron'], xytext=nodes['x1'], arrowprops=dict(arrowstyle="->", color=color_w1, lw=width_w1, shrinkA=15, shrinkB=25))
+    ax_net.text(0.28, 0.63, f"w1: {w1:.1f}", color=color_w1, fontweight='bold', fontsize=9, bbox=dict(facecolor='#0f172a', alpha=0.6, edgecolor='none'))
+    
+    # w2 결합선
+    color_w2 = '#60a5fa' if w2 >= 0 else '#f87171'
+    width_w2 = max(1.0, abs(w2) * 3)
+    ax_net.annotate('', xy=nodes['neuron'], xytext=nodes['x2'], arrowprops=dict(arrowstyle="->", color=color_w2, lw=width_w2, shrinkA=15, shrinkB=25))
+    ax_net.text(0.28, 0.37, f"w2: {w2:.1f}", color=color_w2, fontweight='bold', fontsize=9, bbox=dict(facecolor='#0f172a', alpha=0.6, edgecolor='none'))
+    
+    # 뉴런 연산 노드
+    neuron_color = '#a855f7' if act_val > 0 else '#64748b'
+    ax_net.scatter(nodes['neuron'][0], nodes['neuron'][1], color=neuron_color, s=1500, edgecolor='white', linewidth=2.5, zorder=5)
+    ax_net.text(nodes['neuron'][0], nodes['neuron'][1], f"Neuron\nz:{net_input:.2f}\nb:{bias:.1f}", ha='center', va='center', color='white', fontweight='bold', fontsize=9)
+    
+    # 출력선 그리기
+    ax_net.annotate('', xy=nodes['out'], xytext=nodes['neuron'], arrowprops=dict(arrowstyle="->", color='#c084fc', lw=3, shrinkA=35, shrinkB=15))
+    
+    # 출력 노드
+    ax_net.scatter(nodes['out'][0], nodes['out'][1], color='#10b981', s=800, edgecolor='white', linewidth=2, zorder=5)
+    ax_net.text(nodes['out'][0], nodes['out'][1], f"Out\na:{act_val:.2f}", ha='center', va='center', color='white', fontweight='bold', fontsize=9)
+    
+    ax_net.set_title("Neuron Connection & Computation Graph", color='white', fontsize=12, fontweight='bold', pad=10)
+    
+    # 2. 활성화 함수 그래프 (우측)
+    ax_act = axes[1]
+    ax_act.set_facecolor('#1e293b')
+    
+    # 함수 스냅샷
+    z_range = np.linspace(-6, 6, 200)
+    ax_act.plot(z_range, act_func(z_range), color='#38bdf8', lw=2.5, label=f"{activation_name} Function")
+    ax_act.axvline(0, color='white', alpha=0.3, ls='--')
+    ax_act.axhline(0, color='white', alpha=0.3, ls='--')
+    
+    # 현재 포인트 표시
+    ax_act.scatter(net_input, act_val, color='#f43f5e', s=120, edgecolor='white', linewidth=1.5, zorder=10, label=f'Current Input (z={net_input:.2f})')
+    ax_act.set_title(f"Activation Curve: {activation_name}", color='white', fontsize=12, fontweight='bold', pad=10)
+    ax_act.set_xlabel("Net Input (z)", color='white')
+    ax_act.set_ylabel("Activation Output (a)", color='white')
+    ax_act.set_xlim(-6, 6)
+    ax_act.set_ylim(-1.2 if activation_name == 'Tanh' else -0.2, 1.2 if activation_name == 'ReLU' else 1.2)
+    ax_act.tick_params(colors='white')
+    ax_act.grid(True, color='#ffffff', alpha=0.08)
+    ax_act.legend(loc='upper left', facecolor='#0f172a', edgecolor='none', labelcolor='white')
+    
+    plt.tight_layout()
+    plt.show()
 
-# 가중합(Weighted Sum) 연산
-weighted_sum = torch.dot(X, w) + b
+# 슬라이더 컴포넌트 선언
+x1_sld = widgets.FloatSlider(value=0.5, min=-1.0, max=1.0, step=0.1, description='Input x1:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
+x2_sld = widgets.FloatSlider(value=0.8, min=-1.0, max=1.0, step=0.1, description='Input x2:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
+w1_sld = widgets.FloatSlider(value=0.4, min=-2.0, max=2.0, step=0.2, description='Weight w1:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
+w2_sld = widgets.FloatSlider(value=-0.2, min=-2.0, max=2.0, step=0.2, description='Weight w2:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
+bias_sld = widgets.FloatSlider(value=-0.1, min=-2.0, max=2.0, step=0.1, description='Bias b:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
+act_sel = widgets.Dropdown(options=['Sigmoid', 'ReLU', 'Tanh'], value='Sigmoid', description='Activation:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
 
-# 활성화 함수(Sigmoid) 적용
-output = torch.sigmoid(weighted_sum)
+ui_ann = widgets.VBox([
+    widgets.HBox([x1_sld, x2_sld, act_sel], layout=widgets.Layout(justify_content='space-between')),
+    widgets.HBox([w1_sld, w2_sld, bias_sld], layout=widgets.Layout(justify_content='space-between'))
+], layout=widgets.Layout(border='1px solid #475569', border_radius='8px', padding='10px', background='#1e293b'))
 
-print(f"가중합 결과: {weighted_sum.item():.4f}")
-print(f"활성화 함수 통과 후 출력값: {output.item():.4f}")
+out_ann = widgets.interactive_output(draw_neuron_chart, {
+    'x1': x1_sld, 'x2': x2_sld, 'w1': w1_sld, 'w2': w2_sld, 'bias': bias_sld, 'activation_name': act_sel
+})
+
+display(ui_ann, out_ann)
 ```
 
 ---
@@ -1176,55 +1272,145 @@ print(f"활성화 함수 통과 후 출력값: {output.item():.4f}")
 * **해당 모델의 한계점:** 선형 분리 가능한 문제만 풀 수 있어, 입력 데이터 분포가 비선형인 XOR 등 간단한 기초 논리 조합조차 판별하지 못하는 치명적인 한계 노출.
 
 ```python
-# [Code Example] 단층 퍼셉트론의 논리 게이트 학습 및 XOR 한계 입증
-import torch
-import torch.nn as nn
-import torch.optim as optim
+# [Code Example] 단층 퍼셉트론 선형 분류기 시뮬레이터 (논리 게이트 학습 및 XOR 선형 불가능 시각화)
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display, HTML
 
-# 1. AND 게이트 데이터 정의
-X_and = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
-y_and = torch.tensor([[0.0], [0.0], [0.0], [1.0]])
+# 4개 논리 게이트 입력 정보 사전 정의
+gate_data = {
+    'AND': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([0, 0, 0, 1])},
+    'OR': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([0, 1, 1, 1])},
+    'NAND': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([1, 1, 1, 0])},
+    'XOR': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([0, 1, 1, 0])}
+}
 
-# 2. XOR 게이트 데이터 정의
-X_xor = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
-y_xor = torch.tensor([[0.0], [1.0], [1.0], [0.0]])
+# 퍼셉트론 상태 가중치 초기화
+W = np.random.uniform(-1, 1, 2)
+b = np.random.uniform(-0.5, 0.5)
+current_gate = 'AND'
+epoch_count = 0
 
-# 단층 퍼셉트론 모델 정의 (활성화 함수가 포함되지 않은 단일 선형 레이어)
-class Perceptron(nn.Module):
-    def __init__(self):
-        super(Perceptron, self).__init__()
-        self.linear = nn.Linear(2, 1)
-        self.sigmoid = nn.Sigmoid()
+def step_perceptron_training(X, y, lr=0.1):
+    global W, b, epoch_count
+    error_occurred = False
+    
+    # 4개 샘플에 대해 순차 업데이트
+    for idx in range(len(X)):
+        x = X[idx]
+        target = y[idx]
+        
+        # 순방향 계산 (계단 활성화)
+        net = np.dot(x, W) + b
+        pred = 1 if net >= 0 else 0
+        
+        # 오차 업데이트 규칙
+        error = target - pred
+        if error != 0:
+            W = W + lr * error * x
+            b = b + lr * error
+            error_occurred = True
+            
+    epoch_count += 1
+    return not error_occurred
 
-    def forward(self, x):
-        return self.sigmoid(self.linear(x))
+def draw_perceptron_boundary(gate_name):
+    X = gate_data[gate_name]['X']
+    y = gate_data[gate_name]['y']
+    
+    fig, ax = plt.subplots(figsize=(7, 5))
+    fig.patch.set_facecolor('#0f172a')
+    ax.set_facecolor('#1e293b')
+    
+    # 데이터 포인트 플로팅
+    colors = ['#ef4444' if label == 0 else '#3b82f6' for label in y]
+    ax.scatter(X[:, 0], X[:, 1], c=colors, s=250, edgecolor='white', linewidth=2.5, zorder=5)
+    
+    # 라벨 표기
+    for i, x in enumerate(X):
+        ax.text(x[0], x[1] + 0.08, f"Val: {y[i]}", color='white', ha='center', fontweight='bold', fontsize=9)
+        
+    # 결정 경계선 그리기 (w1*x1 + w2*x2 + b = 0 => x2 = -(w1*x1 + b) / w2)
+    x_range = np.linspace(-0.5, 1.5, 100)
+    
+    if abs(W[1]) > 1e-5:
+        y_boundary = -(W[0] * x_range + b) / W[1]
+        ax.plot(x_range, y_boundary, color='#f59e0b', lw=3, label=f'Decision Boundary: {W[0]:.2f}x1 + {W[1]:.2f}x2 + {b:.2f} = 0')
+    else:
+        # w2가 0인 수직선 처리
+        x_val = -b / W[0] if abs(W[0]) > 1e-5 else 0
+        ax.axvline(x_val, color='#f59e0b', lw=3, label='Vertical Boundary')
+        
+    ax.set_xlim(-0.4, 1.4)
+    ax.set_ylim(-0.4, 1.4)
+    ax.set_title(f"Perceptron boundary for '{gate_name}' (Epoch: {epoch_count})", color='white', fontsize=13, fontweight='bold', pad=10)
+    ax.tick_params(colors='white')
+    ax.grid(True, color='#ffffff', alpha=0.08)
+    ax.legend(loc='upper right', facecolor='#0f172a', edgecolor='none', labelcolor='white')
+    
+    plt.tight_layout()
+    plt.show()
 
-# 학습 함수
-def train_perceptron(X, y):
-    model = Perceptron()
-    criterion = nn.BCELoss()
-    optimizer = optim.SGD(model.parameters(), lr=0.1)
-    for epoch in range(1000):
-        optimizer.zero_grad()
-        pred = model(X)
-        loss = criterion(pred, y)
-        loss.backward()
-        optimizer.step()
-    return model
+out_perc = widgets.Output()
 
-# AND 게이트 학습 및 결과 확인
-model_and = train_perceptron(X_and, y_and)
-print("--- AND 게이트 예측 결과 ---")
-with torch.no_grad():
-    for x in X_and:
-        print(f"입력: {x.numpy()} -> 예측: {model_and(x).item():.4f}")
+def update_perc_dashboard():
+    with out_perc:
+        out_perc.clear_output(wait=True)
+        draw_perceptron_boundary(current_gate)
 
-# XOR 게이트 학습 및 결과 확인 (단층의 한계로 학습 불가)
-model_xor = train_perceptron(X_xor, y_xor)
-print("\n--- XOR 게이트 예측 결과 (학습 불가 확인) ---")
-with torch.no_grad():
-    for x in X_xor:
-        print(f"입력: {x.numpy()} -> 예측: {model_xor(x).item():.4f}")
+def on_gate_change(change):
+    global W, b, current_gate, epoch_count
+    current_gate = change['new']
+    epoch_count = 0
+    # 새로운 난수로 가중치 리셋
+    W = np.random.uniform(-1, 1, 2)
+    b = np.random.uniform(-0.5, 0.5)
+    update_perc_dashboard()
+
+def on_perc_step_click(b_btn):
+    X = gate_data[current_gate]['X']
+    y = gate_data[current_gate]['y']
+    converged = step_perceptron_training(X, y)
+    
+    with info_area_perc:
+        info_area_perc.clear_output(wait=True)
+        if converged:
+            msg = f"<div style='background-color:#dbeafe; border-left:4px solid #1e40af; padding:8px; color:#1e40af; font-size:12px; font-weight:bold;'>🎉 '{current_gate}' 수렴 완료! 완벽하게 분리되었습니다.</div>"
+        else:
+            msg = f"<div style='color:#94a3b8; font-size:11px; font-style:italic;'>경계가 데이터 오차에 반응하여 이동하는 과정입니다. 계속 학습 버튼을 누르세요.</div>"
+            if current_gate == 'XOR' and epoch_count >= 15:
+                msg += "<div style='background-color:#fee2e2; border-left:4px solid #ef4444; padding:8px; color:#991b1b; font-size:12px; margin-top:5px; font-weight:bold;'>⚠️ XOR은 선형 분리 불가능(Linear Non-separable)하여 무한히 회전 수렴에 실패합니다.</div>"
+        display(HTML(msg))
+        
+    update_perc_dashboard()
+
+def on_perc_reset_click(b_btn):
+    global W, b, epoch_count
+    epoch_count = 0
+    W = np.random.uniform(-1, 1, 2)
+    b = np.random.uniform(-0.5, 0.5)
+    info_area_perc.clear_output()
+    update_perc_dashboard()
+
+# 위젯 선언
+sel_gate = widgets.Dropdown(options=['AND', 'OR', 'NAND', 'XOR'], value='AND', description='Gate:', layout=widgets.Layout(width='30%'))
+btn_perc_step = widgets.Button(description="Train 1 Epoch", button_style='success', icon='play', layout=widgets.Layout(width='32%'))
+btn_perc_reset = widgets.Button(description="Reset Line", button_style='danger', icon='refresh', layout=widgets.Layout(width='32%'))
+
+btn_perc_step.on_click(on_perc_step_click)
+btn_perc_reset.on_click(on_perc_reset_click)
+sel_gate.observe(on_gate_change, names='value')
+
+info_area_perc = widgets.Output()
+
+ui_perc = widgets.VBox([
+    widgets.HBox([sel_gate, btn_perc_step, btn_perc_reset], layout=widgets.Layout(justify_content='space-between')),
+    info_area_perc
+], layout=widgets.Layout(border='1px solid #475569', border_radius='8px', padding='10px', background='#1e293b'))
+
+display(ui_perc, out_perc)
+update_perc_dashboard()
 ```
 
 ---
@@ -1238,48 +1424,114 @@ with torch.no_grad():
 * **해당 모델의 한계점:** 층이 깊어질수록 기울기가 사라지는 기울기 소실(Vanishing Gradient) 현상이 발생하고, 1차원 벡터 입력 방식으로 인해 공간적·시간적 순차 데이터를 효율적으로 처리하지 못함.
 
 ```python
-# [Code Example] 다층 퍼셉트론(MLP)을 활용한 XOR 문제 해결
+# [Code Example] 다층 퍼셉트론(MLP)의 XOR 비선형 분리 경계면 수렴 시뮬레이터
 import torch
 import torch.nn as nn
 import torch.optim as optim
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display, HTML
 
 # XOR 데이터 정의
-X = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
-y = torch.tensor([[0.0], [1.0], [1.0], [0.0]])
+X_mlp = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]], dtype=torch.float32)
+y_mlp = torch.tensor([[0.0], [1.0], [1.0], [0.0]], dtype=torch.float32)
 
-# 2층 퍼셉트론 모델 정의 (은닉층 활성화 함수로 Sigmoid 사용)
-class MLP(nn.Module):
+class VisMLP(nn.Module):
     def __init__(self):
-        super(MLP, self).__init__()
-        self.hidden = nn.Linear(2, 4)
+        super(VisMLP, self).__init__()
+        # 은닉 레이어 추가
+        self.fc1 = nn.Linear(2, 6)
+        self.tanh = nn.Tanh()  # 결합을 위해 tanh 사용
+        self.fc2 = nn.Linear(6, 1)
         self.sigmoid = nn.Sigmoid()
-        self.output = nn.Linear(4, 1)
 
     def forward(self, x):
-        x = self.hidden(x)
-        x = self.sigmoid(x)
-        x = self.output(x)
-        x = self.sigmoid(x)
-        return x
+        return self.sigmoid(self.fc2(self.tanh(self.fc1(x))))
 
-model = MLP()
-criterion = nn.BCELoss()
-optimizer = optim.SGD(model.parameters(), lr=0.5)
+model_mlp = VisMLP()
+optimizer_mlp = optim.Adam(model_mlp.parameters(), lr=0.08)
+criterion_mlp = nn.BCELoss()
+epoch_mlp_total = 0
 
-# 학습 수행
-for epoch in range(1000):
-    optimizer.zero_grad()
-    predictions = model(X)
-    loss = criterion(predictions, y)
-    loss.backward()
-    optimizer.step()
+def train_mlp_epochs(epochs=50):
+    global epoch_mlp_total
+    model_mlp.train()
+    for _ in range(epochs):
+        optimizer_mlp.zero_grad()
+        preds = model_mlp(X_mlp)
+        loss = criterion_mlp(preds, y_mlp)
+        loss.backward()
+        optimizer_mlp.step()
+    epoch_mlp_total += epochs
 
-# 결과 확인
-print("XOR 예측 결과:")
-with torch.no_grad():
-    for val in X:
-        pred = model(val)
-        print(f"입력: {val.numpy()} -> 예측: {pred.item():.4f} (실제값: {int(val[0]) ^ int(val[1])})")
+def draw_mlp_decision_boundary():
+    model_mlp.eval()
+    fig, ax = plt.subplots(figsize=(7, 5))
+    fig.patch.set_facecolor('#0f172a')
+    ax.set_facecolor('#1e293b')
+    
+    # 그리드 평면에 대해 모델 예측 렌더링
+    xx, yy = np.meshgrid(np.linspace(-0.5, 1.5, 100), np.linspace(-0.5, 1.5, 100))
+    grid_inputs = torch.tensor(np.c_[xx.ravel(), yy.ravel()], dtype=torch.float32)
+    
+    with torch.no_grad():
+        preds = model_mlp(grid_inputs).numpy().reshape(xx.shape)
+        
+    # 확률 경계면 채우기
+    contour = ax.contourf(xx, yy, preds, levels=20, cmap='Spectral', alpha=0.7)
+    cbar = fig.colorbar(contour, ax=ax)
+    cbar.ax.yaxis.set_tick_params(color='white')
+    cbar.ax.set_ylabel('Model Probability output', color='white', labelpad=5)
+    plt.setp(plt.getp(cbar.ax.axes, 'yticklabels'), color='white')
+    
+    # 4개 데이터 원본 오버레이
+    X_np = X_mlp.numpy()
+    y_np = y_mlp.numpy().flatten()
+    colors = ['#ff2a2a' if l == 0 else '#2a82ff' for l in y_np]
+    
+    ax.scatter(X_np[:, 0], X_np[:, 1], c=colors, s=200, edgecolor='white', linewidth=2.5, zorder=10)
+    for i, x in enumerate(X_np):
+        ax.text(x[0], x[1] + 0.08, f"Label: {int(y_np[i])}", color='white', ha='center', fontweight='bold', fontsize=9)
+        
+    ax.set_xlim(-0.4, 1.4)
+    ax.set_ylim(-0.4, 1.4)
+    ax.set_title(f"MLP XOR Decision Space (Total Epochs: {epoch_mlp_total})", color='white', fontsize=13, fontweight='bold', pad=10)
+    ax.tick_params(colors='white')
+    ax.grid(True, color='#ffffff', alpha=0.05)
+    
+    plt.tight_layout()
+    plt.show()
+
+out_mlp = widgets.Output()
+
+def update_mlp_view():
+    with out_mlp:
+        out_mlp.clear_output(wait=True)
+        draw_mlp_decision_boundary()
+
+def on_mlp_train_click(b_btn):
+    train_mlp_epochs(100)
+    update_mlp_view()
+
+def on_mlp_reset_click(b_btn):
+    global model_mlp, optimizer_mlp, epoch_mlp_total
+    model_mlp = VisMLP()
+    optimizer_mlp = optim.Adam(model_mlp.parameters(), lr=0.08)
+    epoch_mlp_total = 0
+    update_mlp_view()
+
+# 위젯 조립
+btn_mlp_train = widgets.Button(description="Train 100 Epochs", button_style='success', icon='play', layout=widgets.Layout(width='45%'))
+btn_mlp_reset = widgets.Button(description="Reset Weights", button_style='danger', icon='refresh', layout=widgets.Layout(width='45%'))
+
+btn_mlp_train.on_click(on_mlp_train_click)
+btn_mlp_reset.on_click(on_mlp_reset_click)
+
+ui_mlp = widgets.HBox([btn_mlp_train, btn_mlp_reset], layout=widgets.Layout(justify_content='space-around'))
+
+display(ui_mlp, out_mlp)
+update_mlp_view()
 ```
 
 ---
@@ -1293,35 +1545,109 @@ with torch.no_grad():
 * **해당 모델의 한계점:** 텍스트나 음성처럼 단어의 선후 관계 및 긴 문맥적 맥락(Sequential dependency)이 중요한 순차적 시계열 데이터 모델링에는 적합하지 않음.
 
 ```python
-# [Code Example] CNN 핵심 연산(합성곱 및 풀링)의 작동 방식 시뮬레이션
-import torch
-import torch.nn as nn
+# [Code Example] CNN의 합성곱(Convolution) 공간 필터 특징 검출 피처맵 시뮬레이터
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display
 
-# 가상의 1채널 5x5 이미지 데이터 정의
-image = torch.tensor([[[
-    [1.0, 2.0, 3.0, 0.0, 0.0],
-    [0.0, 1.0, 2.0, 3.0, 0.0],
-    [0.0, 0.0, 1.0, 2.0, 3.0],
-    [3.0, 0.0, 0.0, 1.0, 2.0],
-    [2.0, 3.0, 0.0, 0.0, 1.0]
-]]])
+# 가상 8x8 입력 이미지 (굵은 가로 및 세로선으로 패턴 설정)
+base_img = np.array([
+    [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
+    [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
+    [1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+    [1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0],
+    [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0],
+    [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0]
+])
 
-# 3x3 크기의 합성곱 커널 및 2x2 맥스 풀링 정의
-conv = nn.Conv2d(in_channels=1, out_channels=1, kernel_size=3, stride=1, padding=0, bias=False)
-pool = nn.MaxPool2d(kernel_size=2, stride=2)
+# 3x3 필터 종류 사전 정의
+filter_types = {
+    'Average Blur (평활화)': np.ones((3, 3)) / 9.0,
+    'Sobel Horizontal (가로 에지)': np.array([
+        [-1, -2, -1],
+        [ 0,  0,  0],
+        [ 1,  2,  1]
+    ]),
+    'Sobel Vertical (세로 에지)': np.array([
+        [-1,  0,  1],
+        [-2,  0,  2],
+        [-1,  0,  1]
+    ]),
+    'Laplacian (에지 엠보싱)': np.array([
+        [ 0, -1,  0],
+        [-1,  4, -1],
+        [ 0, -1,  0]
+    ])
+}
 
-# 고정 가중치 주입 (경계 검출용 필터 모방)
-with torch.no_grad():
-    conv.weight.fill_(1.0 / 9.0) # 평균 필터
+def apply_convolution_2d(img, kernel):
+    h, w = img.shape
+    kh, kw = kernel.shape
+    out_h = h - kh + 1
+    out_w = w - kw + 1
+    feature_map = np.zeros((out_h, out_w))
+    
+    for i in range(out_h):
+        for j in range(out_w):
+            roi = img[i:i+kh, j:j+kw]
+            feature_map[i, j] = np.sum(roi * kernel)
+            
+    return feature_map
 
-# 연산 실행
-conv_output = conv(image)
-pool_output = pool(conv_output)
+def draw_cnn_filter_view(filter_name):
+    kernel = filter_types[filter_name]
+    feature_map = apply_convolution_2d(base_img, kernel)
+    
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4), gridspec_kw={'width_ratios': [1.2, 0.8, 1.2]})
+    fig.patch.set_facecolor('#0f172a')
+    
+    # 1. 원본 이미지
+    im0 = axes[0].imshow(base_img, cmap='gray', vmin=0, vmax=1)
+    axes[0].set_title("Input Image (8x8)", color='white', fontweight='bold', fontsize=11)
+    axes[0].tick_params(colors='white')
+    # 셀 값 텍스트 오버레이
+    for i in range(8):
+        for j in range(8):
+            axes[0].text(j, i, f"{base_img[i,j]:.0f}", color='blue' if base_img[i,j] > 0.5 else 'white', ha='center', va='center', fontsize=8, fontweight='bold')
+            
+    # 2. 3x3 필터 커널
+    axes[1].imshow(kernel, cmap='coolwarm', vmin=-2, vmax=2)
+    axes[1].set_title(f"Filter: {filter_name.split()[0]}", color='white', fontweight='bold', fontsize=10)
+    axes[1].axis('off')
+    for i in range(3):
+        for j in range(3):
+            axes[1].text(j, i, f"{kernel[i,j]:.2f}", color='black', ha='center', va='center', fontsize=10, fontweight='bold')
+            
+    # 3. 출력 피처맵
+    min_f, max_f = feature_map.min(), feature_map.max()
+    norm_val = max(abs(min_f), abs(max_f), 1e-5)
+    im2 = axes[2].imshow(feature_map, cmap='magma', vmin=-norm_val, vmax=norm_val)
+    axes[2].set_title("Feature Map (6x6)", color='white', fontweight='bold', fontsize=11)
+    axes[2].tick_params(colors='white')
+    for i in range(6):
+        for j in range(6):
+            axes[2].text(j, i, f"{feature_map[i,j]:.1f}", color='yellow' if abs(feature_map[i,j]) > 0.5 else 'white', ha='center', va='center', fontsize=8, fontweight='bold')
+            
+    plt.tight_layout()
+    plt.show()
 
-print(f"원본 이미지 크기: {list(image.shape)}")
-print(f"합성곱 통과 후 크기: {list(conv_output.shape)}")
-print(f"맥스 풀링 통과 후 크기: {list(pool_output.shape)}")
-print("풀링 결과 데이터:\n", pool_output.squeeze().detach().numpy())
+sel_filter = widgets.Dropdown(options=list(filter_types.keys()), value='Sobel Vertical (세로 에지)', 
+                              description='Select Filter:', style={'description_width': 'initial'}, layout=widgets.Layout(width='60%'))
+
+ui_cnn = widgets.HBox([sel_filter], layout=widgets.Layout(justify_content='center', padding='10px'))
+out_cnn = widgets.interactive_output(draw_cnn_filter_view, {'filter_name': sel_filter})
+
+title_cnn = widgets.HTML("""
+<div style="background: linear-gradient(135deg, #455a64, #607d8b); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: sans-serif;">Convolution Feature Mapping Dashboard</h3>
+    <p style="color: #eceff1; margin: 5px 0 0 0; font-size: 13px;">선택한 필터 커널에 따라 가로/세로 경계선이 어떻게 피처맵으로 고해상도 검출되는지 관찰하세요.</p>
+</div>
+""")
+
+display(title_cnn, ui_cnn, out_cnn)
 ```
 
 ---
@@ -1335,30 +1661,84 @@ print("풀링 결과 데이터:\n", pool_output.squeeze().detach().numpy())
 * **해당 모델의 한계점:** 토큰을 순차적으로 하나씩 처리해야 하는 순차적 계산 연산 한계로 인해 GPU 병렬 연산의 성능을 극대화하지 못하며, 시퀀스가 매우 길어질 경우 여전히 정보 유실이 발생함.
 
 ```python
-# [Code Example] LSTM 셀을 이용한 시퀀스 데이터 은닉 상태 전이 시뮬레이션
-import torch
-import torch.nn as nn
+# [Code Example] RNN과 LSTM의 타임스텝 은닉 상태 장기 의존성(Memory Decay/Keep) 시뮬레이션
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display
 
-# 입력 차원 10, 은닉 상태 차원 20, 배치 크기 1, 시퀀스 길이 3
-input_size = 10
-hidden_size = 20
-seq_len = 3
+# 가상 타임스텝 토큰들
+tokens = ["Input_0 (I)", "Input_1 (love)", "Input_2 (deep)", "Input_3 (learning)"]
+num_steps = len(tokens)
 
-lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
+# 정보 잔존 강도 시뮬레이션 계산
+# Vanilla RNN은 decay가 심하고, LSTM은 cell state 보호 덕에 길게 보존됨
+def calculate_memory_intensity(cell_type, forget_rate):
+    rnn_history = []
+    lstm_history = []
+    
+    # 0단계에서 들어온 정보 "I"의 은닉 상태 내 가중치 지수
+    current_rnn = 1.0
+    current_lstm = 1.0
+    
+    for t in range(num_steps):
+        rnn_history.append(current_rnn)
+        lstm_history.append(current_lstm)
+        
+        # RNN: 순방향 가중합 반복에 따른 정보 지수 희석 (t승 비례 소실)
+        current_rnn *= (1.0 - forget_rate * 1.5)
+        current_rnn = max(0.0, current_rnn)
+        
+        # LSTM: Cell State 보호를 통해 억제
+        current_lstm *= (1.0 - forget_rate * 0.25)
+        
+    return rnn_history if cell_type == 'Vanilla RNN' else lstm_history
 
-# 가상 입력 시퀀스 데이터 생성 (배치, 시퀀스 길이, 입력 차원)
-inputs = torch.randn(1, seq_len, input_size)
+def draw_sequential_memory_view(cell_type, forget_rate):
+    history = calculate_memory_intensity(cell_type, forget_rate)
+    
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    fig.patch.set_facecolor('#0f172a')
+    ax.set_facecolor('#1e293b')
+    
+    # 바 차트 그리기
+    colors = ['#f87171' if cell_type == 'Vanilla RNN' else '#60a5fa' for _ in range(num_steps)]
+    bars = ax.bar(tokens, history, color=colors, edgecolor='white', alpha=0.85, width=0.5)
+    
+    # 수치 텍스트 표시
+    for bar in bars:
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2.0, h + 0.02, f"{h*100:.1f}%", ha='center', va='bottom', color='white', fontweight='bold')
+        
+    ax.set_ylim(0, 1.15)
+    ax.set_ylabel("Retained Signal Intensity of 'Input_0 (I)'", color='white', fontsize=10)
+    ax.set_title(f"Memory Retention Profile of Initial Token: {cell_type}", color='white', fontsize=13, fontweight='bold', pad=10)
+    ax.tick_params(colors='white')
+    ax.grid(True, color='#ffffff', alpha=0.08)
+    
+    # 한계 지점 점선 표시
+    ax.axhline(0.2, color='#ef4444', ls='--', alpha=0.8, label='Critical Information Loss Barrier (20%)')
+    ax.legend(facecolor='#0f172a', edgecolor='none', labelcolor='white')
+    
+    plt.tight_layout()
+    plt.show()
 
-# 초기 은닉 상태(h0) 및 셀 상태(c0) 정의
-h0 = torch.zeros(1, 1, hidden_size)
-c0 = torch.zeros(1, 1, hidden_size)
+rad_cell = widgets.RadioButtons(options=['Vanilla RNN', 'LSTM (with Cell State Gate)'], value='Vanilla RNN', 
+                               description='Cell Type:', style={'description_width': 'initial'})
+sld_forget = widgets.FloatSlider(value=0.3, min=0.1, max=0.5, step=0.05, description='Forgetting Rate:', 
+                                 style={'description_width': 'initial'}, layout=widgets.Layout(width='50%'))
 
-# LSTM 순방향 연산 실행
-output, (hn, cn) = lstm(inputs)
+ui_seq = widgets.HBox([rad_cell, sld_forget], layout=widgets.Layout(justify_content='space-around', align_items='center', padding='10px'))
+out_seq = widgets.interactive_output(draw_sequential_memory_view, {'cell_type': rad_cell, 'forget_rate': sld_forget})
 
-print("LSTM 출력 텐서 크기 (배치, 시퀀스 길이, 은닉 차원):", list(output.shape))
-print("최종 시점 은닉 상태 크기 (레이어 수, 배치, 은닉 차원):", list(hn.shape))
-print("최종 은닉 상태 값 샘플 (앞쪽 5개 값):", hn[0, 0, :5].detach().numpy())
+title_seq = widgets.HTML("""
+<div style="background: linear-gradient(135deg, #b71c1c, #d32f2f); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: sans-serif;">RNN vs LSTM Long-Term Memory Simulation</h3>
+    <p style="color: #ffcdd2; margin: 5px 0 0 0; font-size: 13px;">타임스텝이 전개될 때 Vanilla RNN의 급격한 정보 소실 한계와, LSTM의 영구 보존 능력을 수치적으로 체감하세요.</p>
+</div>
+""")
+
+display(title_seq, ui_seq, out_seq)
 ```
 
 ---
@@ -1372,33 +1752,114 @@ print("최종 은닉 상태 값 샘플 (앞쪽 5개 값):", hn[0, 0, :5].detach(
 * **해당 모델의 한계점:** 기반 엔진이 여전히 순방향/역방향 순환 신경망(RNN 계열)에 종속되어 있어 시퀀스 단위 병렬 학습 불가 및 장거리 문맥 관계 포착 속도 저하 문제가 지속됨.
 
 ```python
-# [Code Example] 내적 어텐션(Dot-Product Attention)의 정밀 계산 구현
-import torch
-import torch.nn.functional as F
+# [Code Example] Seq2Seq 번역기 내적 가중치 연동 동적 Attention Map 시뮬레이터
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display
 
-# 디코더의 현재 은닉 상태 Query (1, 은닉 차원 8)
-query = torch.tensor([[1.0, 0.5, -0.2, 0.1, 0.8, -0.4, 0.3, 0.2]])
+# 가상 번역 문장 매칭 데이터셋
+sentences = {
+    'French to English': {
+        'src': ["Je", "suis", "etudiant"],
+        'tgt': ["I", "am", "a", "student"],
+        'matrix': np.array([
+            [0.9, 0.05, 0.05],  # I -> Je(0.9)
+            [0.1, 0.8,  0.1],   # am -> suis(0.8)
+            [0.1, 0.2,  0.7],   # a -> etudiant(0.7)
+            [0.05, 0.05, 0.9]   # student -> etudiant(0.9)
+        ])
+    },
+    'Korean to English': {
+        'src': ["나는", "학생", "입니다"],
+        'tgt': ["I", "am", "a", "student"],
+        'matrix': np.array([
+            [0.85, 0.1,  0.05], # I -> 나는(0.85)
+            [0.1,  0.1,  0.8],  # am -> 입니다(0.8)
+            [0.15, 0.7,  0.15], # a -> 학생(0.7)
+            [0.05, 0.9,  0.05]  # student -> 학생(0.9)
+        ])
+    }
+}
 
-# 인코더의 모든 시점 은닉 상태 Keys & Values (시퀀스 길이 3, 은닉 차원 8)
-keys = torch.tensor([
-    [0.8, 0.1, 0.9, -0.2, 0.4, 0.6, -0.1, 0.3],   # 입력 단어 1
-    [-0.3, 0.9, 0.2, 0.5, 0.1, -0.2, 0.8, 0.9],  # 입력 단어 2
-    [0.2, -0.4, 0.8, 0.9, -0.3, 0.1, 0.5, -0.2]   # 입력 단어 3
-])
-values = keys # 여기서는 설명을 위해 Keys와 Values를 동일하게 설정
+def draw_attention_mapping(pair_name, decoder_step):
+    data = sentences[pair_name]
+    src = data['src']
+    tgt = data['tgt']
+    matrix = data['matrix']
+    
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    fig.patch.set_facecolor('#0f172a')
+    
+    # 1. 어텐션 연결 다이어그램 (좌측)
+    ax_diag = axes[0]
+    ax_diag.set_facecolor('#1e293b')
+    ax_diag.axis('off')
+    
+    # 노드 배치
+    src_x, tgt_x = 0.2, 0.8
+    src_y = np.linspace(0.8, 0.2, len(src))
+    tgt_y = np.linspace(0.85, 0.15, len(tgt))
+    
+    # 소스(인코더) 노드 그리기
+    for i, s_word in enumerate(src):
+        ax_diag.scatter(src_x, src_y[i], color='#3b82f6', s=500, zorder=5)
+        ax_diag.text(src_x - 0.04, src_y[i], s_word, color='white', ha='right', va='center', fontweight='bold', fontsize=10)
+        
+    # 타겟(디코더) 노드 그리기 (현재 스텝은 노란색 강조)
+    for j, t_word in enumerate(tgt):
+        is_current = (j == decoder_step)
+        node_color = '#eab308' if is_current else '#a855f7'
+        ax_diag.scatter(tgt_x, tgt_y[j], color=node_color, s=500, zorder=5)
+        ax_diag.text(tgt_x + 0.04, tgt_y[j], t_word, color='white', ha='left', va='center', fontweight='bold', fontsize=10)
+        
+    # 가중치 굵기 결합 연결선 그리기
+    current_weights = matrix[decoder_step]
+    for i in range(len(src)):
+        alpha = current_weights[i]
+        line_w = max(0.5, alpha * 6)
+        line_color = '#eab308' if alpha > 0.4 else '#64748b'
+        line_alpha = max(0.1, alpha)
+        ax_diag.plot([src_x, tgt_x], [src_y[i], tgt_y[j]], color=line_color, lw=line_w, alpha=line_alpha, zorder=1)
+        
+    ax_diag.set_title(f"Alignment connections for target: '{tgt[decoder_step]}'", color='white', fontsize=11, fontweight='bold', pad=10)
+    
+    # 2. 2D 어텐션 가이트 맵 (우측)
+    ax_map = axes[1]
+    ax_map.set_facecolor('#1e293b')
+    
+    im = ax_map.imshow(matrix, cmap='magma', vmin=0, vmax=1)
+    
+    ax_map.set_xticks(np.arange(len(src)))
+    ax_map.set_yticks(np.arange(len(tgt)))
+    ax_map.set_xticklabels(src, color='white', fontweight='bold')
+    ax_map.set_yticklabels(tgt, color='white', fontweight='bold')
+    
+    # 현재 디코더 스텝 표시 상자
+    rect = plt.Rectangle((-0.5, decoder_step - 0.5), len(src), 1, fill=False, edgecolor='#10b981', linewidth=3, zorder=10)
+    ax_map.add_patch(rect)
+    
+    ax_map.set_title("2D Attention Weight Matrix Map", color='white', fontsize=12, fontweight='bold', pad=10)
+    ax_map.tick_params(colors='white')
+    
+    plt.tight_layout()
+    plt.show()
 
-# 1. 어텐션 스코어 계산 (Query와 각 Key 간 내적 유사도)
-scores = torch.matmul(query, keys.t())
+# 컨트롤러 배치
+sel_pair = widgets.Dropdown(options=list(sentences.keys()), value='Korean to English', description='Language Pair:', style={'description_width': 'initial'})
+sld_step = widgets.IntSlider(value=0, min=0, max=3, step=1, description='Decoder Step:', style={'description_width': 'initial'})
 
-# 2. 소프트맥스를 통한 어텐션 가중치 산출
-attn_weights = F.softmax(scores, dim=-1)
+ui_attn = widgets.HBox([sel_pair, sld_step], layout=widgets.Layout(justify_content='space-around', padding='10px'))
+out_attn = widgets.interactive_output(draw_attention_mapping, {'pair_name': sel_pair, 'decoder_step': sld_step})
 
-# 3. 어텐션 값 계산 (가중 합산 컨텍스트 벡터 도출)
-context_vector = torch.matmul(attn_weights, values)
+title_attn = widgets.HTML("""
+<div style="background: linear-gradient(135deg, #4a148c, #7b1fa2); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: sans-serif;">Translation Alignment Attention Mapping</h3>
+    <p style="color: #e1bee7; margin: 5px 0 0 0; font-size: 13px;">디코더 단어를 한 단계씩 넘기며 소스 인코더 문장의 어떤 성분을 가장 강하게 응시하는지 연결선을 관찰하세요.</p>
+</div>
+""")
 
-print("어텐션 가중치 (각 단어별 중요도 분포):", attn_weights.squeeze().tolist())
-print("어텐션 가중치 합산 확인 (Softmax 결과 합):", attn_weights.sum().item())
-print("도출된 가중 컨텍스트 벡터 크기:", list(context_vector.shape))
+display(title_attn, ui_attn, out_attn)
 ```
 
 ---
@@ -1412,27 +1873,107 @@ print("도출된 가중 컨텍스트 벡터 크기:", list(context_vector.shape)
 * **해당 모델의 한계점:** 시퀀스 길이가 늘어남에 따라 자가 어텐션 연산량이 시퀀스 길이의 제곱($O(N^2)$)으로 증가하여 매우 긴 문서 처리 시 메모리 요구량이 급증함.
 
 ```python
-# [Code Example] PyTorch 멀티헤드 어텐션(Multi-Head Attention) 모듈 실행
-import torch
-import torch.nn as nn
+# [Code Example] 트랜스포머 멀티헤드 자가 어텐션(Multi-Head Self-Attention) 구조 대시보드
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display
 
-# 임베딩 차원 16, 헤드 수 2, 배치 크기 1, 시퀀스 길이 4
-embed_dim = 16
-num_heads = 2
-seq_len = 4
+# 가상 텍스트 문장 단어 리스트
+tokens = ["The", "animal", "didn't", "cross", "street", "because", "it", "was", "tired"]
+n_tok = len(tokens)
 
-mha = nn.MultiheadAttention(embed_dim, num_heads, batch_first=True)
+# 2개 가상 헤드의 어텐션 가중치 매트릭스 정의
+# Head 1: it -> animal 관계 (지시대명사 명사 매치 포커스)
+head_1 = np.zeros((n_tok, n_tok))
+for i in range(n_tok):
+    head_1[i, i] = 0.6  # 자기 자신에 대한 어텐션
+head_1[6, 1] = 0.8  # 'it' -> 'animal' 집중
+head_1[6, 6] = 0.1
+# 가중치 정규화
+for i in range(n_tok):
+    head_1[i] = head_1[i] / np.sum(head_1[i])
 
-# 가상 텍스트 입력 시퀀스 텐서 생성
-query_val = torch.randn(1, seq_len, embed_dim)
-key_val = query_val
-value_val = query_val
+# Head 2: cross -> street 관계 (동사 목적어 매치 포커스)
+head_2 = np.zeros((n_tok, n_tok))
+for i in range(n_tok):
+    head_2[i, i] = 0.5
+head_2[3, 4] = 0.85 # 'cross' -> 'street' 집중
+head_2[8, 1] = 0.7  # 'tired' -> 'animal' 집중
+for i in range(n_tok):
+    head_2[i] = head_2[i] / np.sum(head_2[i])
 
-# 멀티헤드 자가 어텐션(Self-Attention) 수행
-attn_output, attn_output_weights = mha(query_val, key_val, value_val)
+def draw_transformer_self_attention(head_select):
+    matrix = head_1 if head_select == 'Head 1 (지시대명사-명사 연계)' else head_2
+    color_map = 'Blues' if head_select == 'Head 1 (지시대명사-명사 연계)' else 'Greens'
+    
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5), gridspec_kw={'width_ratios': [1.3, 1.0]})
+    fig.patch.set_facecolor('#0f172a')
+    
+    # 1. 자가 어텐션 연결선 다이어그램 (좌측)
+    ax_diag = axes[0]
+    ax_diag.set_facecolor('#1e293b')
+    ax_diag.axis('off')
+    
+    # 단어들을 수직 양쪽에 정렬해 선으로 연결
+    ys = np.linspace(0.85, 0.15, n_tok)
+    left_x, right_x = 0.2, 0.8
+    
+    for i, tok in enumerate(tokens):
+        ax_diag.scatter([left_x, right_x], [ys[i], ys[i]], color='#8b5cf6', s=100, zorder=5)
+        ax_diag.text(left_x - 0.03, ys[i], tok, color='white', ha='right', va='center', fontweight='bold', fontsize=9)
+        ax_diag.text(right_x + 0.03, ys[i], tok, color='white', ha='left', va='center', fontweight='bold', fontsize=9)
+        
+    # 연결선 긋기
+    for i in range(n_tok):
+        for j in range(n_tok):
+            weight = matrix[i, j]
+            if weight > 0.05:
+                line_w = weight * 6
+                alpha = max(0.08, weight)
+                line_color = '#3b82f6' if head_select.startswith('Head 1') else '#10b981'
+                ax_diag.plot([left_x, right_x], [ys[i], ys[j]], color=line_color, lw=line_w, alpha=alpha, zorder=1)
+                
+    ax_diag.set_title("Self-Attention Connection Diagram", color='white', fontsize=12, fontweight='bold', pad=10)
+    
+    # 2. 2D 어텐션 맵 (우측)
+    ax_map = axes[1]
+    ax_map.set_facecolor('#1e293b')
+    
+    im = ax_map.imshow(matrix, cmap=color_map, vmin=0, vmax=1)
+    
+    ax_map.set_xticks(np.arange(n_tok))
+    ax_map.set_yticks(np.arange(n_tok))
+    ax_map.set_xticklabels(tokens, color='white', fontweight='bold', rotation=45, ha='right')
+    ax_map.set_yticklabels(tokens, color='white', fontweight='bold')
+    
+    # 어텐션 셀 값 오버레이
+    for i in range(n_tok):
+        for j in range(n_tok):
+            val = matrix[i, j]
+            if val > 0.1:
+                ax_map.text(j, i, f"{val:.1f}", color='black' if val > 0.5 else 'white', ha='center', va='center', fontsize=8, fontweight='bold')
+                
+    ax_map.set_title("Head Attention Map", color='white', fontsize=12, fontweight='bold', pad=10)
+    ax_map.tick_params(colors='white')
+    
+    plt.tight_layout()
+    plt.show()
 
-print("어텐션 통과 후 출력 크기 (배치, 시퀀스, 임베딩 차원):", list(attn_output.shape))
-print("어텐션 가중치 크기 (배치, 시퀀스, 시퀀스):", list(attn_output_weights.shape))
+rad_head = widgets.RadioButtons(options=['Head 1 (지시대명사-명사 연계)', 'Head 2 (동사-목적어 구조 연계)'], 
+                               value='Head 1 (지시대명사-명사 연계)', description='Select Head:', style={'description_width': 'initial'})
+
+ui_trans = widgets.HBox([rad_head], layout=widgets.Layout(justify_content='center', padding='10px'))
+out_trans = widgets.interactive_output(draw_transformer_self_attention, {'head_select': rad_head})
+
+title_trans = widgets.HTML("""
+<div style="background: linear-gradient(135deg, #311b92, #512da8); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: sans-serif;">Transformer Multi-Head Self-Attention</h3>
+    <p style="color: #d1c4e9; margin: 5px 0 0 0; font-size: 13px;">멀티헤드들이 각기 다른 언어학적 맥락(대명사 연결 vs 주동목 구조)에 병렬 집중하는 실제 원리를 체험하세요.</p>
+</div>
+""")
+
+display(title_trans, ui_trans, out_trans)
 ```
 
 ---
@@ -1446,26 +1987,112 @@ print("어텐션 가중치 크기 (배치, 시퀀스, 시퀀스):", list(attn_ou
 * **해당 모델의 한계점:** 모델 매개변수 크기가 기하급수적으로 확대됨에 따라 상용 기업 중심의 컴퓨팅 인프라 독점 및 막대한 학습 탄소 배출 문제 발생. 또한 정밀 튜닝이 없는 한 복잡한 복합 상식 추론 영역에서의 오류(Hallucination)가 상존함.
 
 ```python
-# [Code Example] GPT(인과관계 마스킹)와 BERT(마스크 언어 모델)의 학습 메커니즘 차이 시뮬레이션
-import torch
+# [Code Example] 트랜스포머 기반 대규모 언어 모델(GPT & BERT) 토큰화 및 마스킹 시뮬레이터
+import numpy as np
+import matplotlib.pyplot as plt
+import ipywidgets as widgets
+from IPython.display import display, HTML
 
-seq_len = 4
+# 간단한 띄어쓰기 및 특수문자 분리 기반 가상 토크나이저 (Subword 토크나이저 모사)
+def mock_tokenize(text):
+    import re
+    # 구두점 분리 및 소문자화
+    text = re.sub(r'([.,!?])', r' \1', text.lower())
+    words = text.split()
+    tokens = []
+    # 가상의 Subword 분할 (긴 단어를 임의로 분할)
+    for w in words:
+        if len(w) > 6:
+            tokens.extend([w[:4], "##" + w[4:]])
+        else:
+            tokens.append(w)
+    return tokens
 
-# 1. GPT 방식: 인과관계 마스킹 (Causal Mask) - 미래의 토큰을 보지 못하도록 마스킹
-# 상삼각 행렬 부분을 -inf로 설정하여 Softmax 결과 가중치를 0으로 수렴하게 만듦
-causal_mask = torch.triu(torch.full((seq_len, seq_len), float('-inf')), diagonal=1)
+def draw_masking_matrices(text, mask_idx):
+    tokens = mock_tokenize(text)
+    if not tokens:
+        tokens = ["[EMPTY]"]
+    n_tok = len(tokens)
+    
+    # 제한된 토큰 길이로 시각화 (최대 12개)
+    if n_tok > 12:
+        tokens = tokens[:12]
+        n_tok = 12
+        
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    fig.patch.set_facecolor('#0f172a')
+    
+    # 1. GPT 방식: 인과관계 마스킹 (Causal Mask)
+    ax_gpt = axes[0]
+    ax_gpt.set_facecolor('#1e293b')
+    
+    causal_mask = np.tril(np.ones((n_tok, n_tok)))
+    im_gpt = ax_gpt.imshow(causal_mask, cmap='Blues', vmin=0, vmax=1)
+    
+    ax_gpt.set_xticks(np.arange(n_tok))
+    ax_gpt.set_yticks(np.arange(n_tok))
+    ax_gpt.set_xticklabels(tokens, color='white', rotation=45, ha='right', fontweight='bold', fontsize=9)
+    ax_gpt.set_yticklabels(tokens, color='white', fontweight='bold', fontsize=9)
+    
+    for i in range(n_tok):
+        for j in range(n_tok):
+            val = causal_mask[i, j]
+            text_color = 'white' if val == 1 else '#64748b'
+            ax_gpt.text(j, i, '1' if val == 1 else '0\n(Mask)', ha='center', va='center', color=text_color, fontsize=8)
+            
+    ax_gpt.set_title("GPT Causal Masking (Look-ahead block)", color='white', fontsize=12, pad=10, fontweight='bold')
+    
+    # 2. BERT 방식: 마스크 언어 모델 (MLM Masking)
+    ax_bert = axes[1]
+    ax_bert.set_facecolor('#1e293b')
+    
+    # 2D Attention 공간 (기본은 All-to-All)
+    bert_mask = np.ones((n_tok, n_tok))
+    
+    # 타겟 인덱스 마스킹 토큰으로 치환
+    bert_tokens = tokens.copy()
+    mask_target = mask_idx % n_tok if n_tok > 0 else 0
+    bert_tokens[mask_target] = "[MASK]"
+    
+    # MASK 토큰 행/열 강조를 위해 시각적 가중치 조정
+    bert_mask[mask_target, :] = 0.5
+    bert_mask[:, mask_target] = 0.5
+    bert_mask[mask_target, mask_target] = 0.8
+    
+    im_bert = ax_bert.imshow(bert_mask, cmap='Greens', vmin=0, vmax=1)
+    
+    ax_bert.set_xticks(np.arange(n_tok))
+    ax_bert.set_yticks(np.arange(n_tok))
+    ax_bert.set_xticklabels(bert_tokens, color='white', rotation=45, ha='right', fontweight='bold', fontsize=9)
+    ax_bert.set_yticklabels(bert_tokens, color='white', fontweight='bold', fontsize=9)
+    
+    # MASK 셀 하이라이트 박스
+    rect = plt.Rectangle((-0.5, mask_target-0.5), n_tok, 1, fill=False, edgecolor='#ef4444', lw=2)
+    ax_bert.add_patch(rect)
+    
+    ax_bert.set_title("BERT Masked Language Model (Bidirectional)", color='white', fontsize=12, pad=10, fontweight='bold')
+    
+    plt.tight_layout()
+    plt.show()
 
-# 2. BERT 방식: 마스크 언어 모델 (Masked Language Model) - 무작위 토큰 마스킹
-# 예시: 2번째 토큰([1])을 마스킹 토큰(예: 103)으로 치환하여 학습
-input_tokens = torch.tensor([101, 1045, 2066, 102]) # [CLS], I, love, [SEP]
-masked_input = input_tokens.clone()
-masked_input[2] = 103 # 'love' -> '[MASK]'
+# UI 컨트롤러
+txt_sentence = widgets.Text(value="Artificial intelligence is transforming the world.", 
+                            placeholder="Enter a sentence...", description="Input text:", 
+                            layout=widgets.Layout(width='60%'))
+sld_mask_idx = widgets.IntSlider(value=2, min=0, max=10, step=1, description='BERT Mask Index:', 
+                                 style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
 
-print("--- GPT Causal Mask Matrix ---")
-print(causal_mask)
-print("\n--- BERT Masked Input Representation ---")
-print(f"원본 문장 토큰: {input_tokens.tolist()} (I love ...)")
-print(f"마스킹 문장 토큰: {masked_input.tolist()} (I [MASK] ...)")
+ui_llm = widgets.HBox([txt_sentence, sld_mask_idx], layout=widgets.Layout(justify_content='center', padding='10px'))
+out_llm = widgets.interactive_output(draw_masking_matrices, {'text': txt_sentence, 'mask_idx': sld_mask_idx})
+
+title_llm = widgets.HTML("""
+<div style="background: linear-gradient(135deg, #004d40, #00897b); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: sans-serif;">LLM Tokenization & Masking Mechanism (GPT vs BERT)</h3>
+    <p style="color: #b2dfdb; margin: 5px 0 0 0; font-size: 13px;">입력 문장이 Subword 단위로 토큰화(토큰 확인)되는 과정을 보고, 단방향 생성 GPT 마스크와 양방향 문맥 BERT 마스크의 차이를 확인하세요.</p>
+</div>
+""")
+
+display(title_llm, ui_llm, out_llm)
 ```
 
 ---
