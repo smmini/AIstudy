@@ -5,9 +5,8 @@ Google Drive에 저장된 HTML 템플릿, CSS, JSON 데이터를 로딩합니다
 import json
 import os
 
-# Google Drive 마운트 시 기본 경로
-BASE_PATH = '/content/drive/MyDrive/AI_Evolution_Colab'
-
+# 현재 _loader.py 파일이 위치한 디렉토리를 기준으로 BASE_PATH를 자동 설정합니다.
+BASE_PATH = os.path.dirname(os.path.abspath(__file__))
 
 def set_base_path(path):
     """리소스 기본 경로를 변경합니다."""
