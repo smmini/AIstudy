@@ -121,108 +121,551 @@ display(widgets.HBox([input_box, send_button], layout=widgets.Layout(justify_con
 
 ---
 
-## Section 2: 기호주의 AI와 지식 기반 시스템 (1970~1980년대)
+## Section 2: 예측의 진화와 고전적 휴리스틱 (1950~1960년대)
 
-> **💡 핵심 요약:** 인간 전문가의 지식을 컴퓨터가 이해할 수 있는 기호와 규칙으로 부호화하여 문제를 해결하는 방식. 의료 진단 등 특정 도메인에서 성과를 냈으나, 상식 부재 및 수동 코딩의 한계가 있었음.
+> **💡 핵심 요약:** 완전 탐색이 불가능한 조합 폭발 문제를 극복하기 위해 인간의 경험적 법칙을 평가 함수로 구현한 휴리스틱 탐색 이론과, 단순 규칙 데이터 처리에서 고전적 통계 예측으로 발전해 가는 흐름을 분석함.
 
-* **2.1 지식 및 논리 기반 접근법 (Symbolic AI):** 인간 전문가의 지식, 규칙, 사실, 관계 등을 논리 기호나 온톨로지로 인코딩하여 시스템에 입력함.
-* **2.2 연역적 추론 엔진과 전문가 시스템:** 사전에 구축된 지식망 상에서 검색, 매칭, 연역적 논리 추론을 수행하여 결론을 도출함 (예: 의료 진단 프로그램 MYCIN).
-* **2.3 CS적 한계와 지식 공학의 병목:** 세상에 대한 기초적인 상식(Common sense) 결여 및 개발자가 수많은 규칙을 수동으로 입력해야 하는 지식 구축의 한계가 있었음.
+* **2.1 초기 데이터 처리에서 통계적 예측으로의 진화:**
+  * **서술적 분석과 규칙 기반 처리:** 초기 AI는 정해진 규칙(if-else)에 따른 서술형 데이터 분석에 그쳐 자율 학습이 부재했음.
+  * **통계적 회귀 모델의 도입:** 이후 데이터 간의 상관관계를 OLS(최소자승법)나 초기 경사하강법으로 최적화하는 선형 회귀가 연구되며 예측의 기틀을 다짐.
+* **2.2 조합 폭발(Combinatorial Explosion)과 휴리스틱의 필요성:**
+  * **조합 폭발 문제:** 게임의 상태나 경로 찾기 등에서 탐색해야 할 선택지가 기하급수적으로 늘어나 기계의 하드웨어 한계를 넘어서는 현상.
+  * **휴리스틱(Heuristics):** 완벽한 해 대신, 인간의 경험 법칙을 수학적 평가 함수(Evaluation Function)로 구현하여 가장 유망한 경로만 효율적으로 탐색하는 방식.
+* **2.3 미니맥스(Minimax)와 알파-베타 가지치기(Alpha-Beta Pruning):**
+  * **미니맥스 의사결정:** 체스나 틱택토 같은 2인 제로섬 게임에서 자신에게는 최대 이익, 상대에게는 최소 이익을 가정하고 모든 노드를 역추적하는 알고리즘.
+  * **알파-베타 가지치기:** 탐색할 필요가 없는 상태 트리의 분기를 수학적으로 검출하여 잘라냄으로써 계산 복잡도를 혁신적으로 낮춘 기법. 단, 여전히 사람이 설계한 평가 함수(Hand-crafted Heuristics)에 전적으로 의존하는 일반화 성능의 한계가 존재함.
 
 ```python
-# [Code Example] 전문가 시스템 기반 의료 진단 (MYCIN 모방)
-def expert_system_diagnosis(symptoms):
-    # 명시적으로 정의된 지식(규칙) 기반 추론
-    if "기침" in symptoms and "발열" in symptoms:
-        return "진단: 감기 또는 독감일 확률이 높습니다."
-    elif "복통" in symptoms:
-        return "진단: 소화기 질환이 의심됩니다."
+# [Code Example] 미니맥스(Minimax) 탐색 알고리즘 탑재 틱택토 게임 및 실시간 탐색 로그
+import ipywidgets as widgets
+from IPython.display import display, HTML
+import math
+
+# 게임 상태 정의 (0: 빈칸, 1: 플레이어 O, -1: AI X)
+board = [0] * 9
+game_over = False
+
+# 미니맥스 알고리즘 (알파-베타 가지치기 추가 버전)
+def minimax(depth, is_maximizing, alpha, beta):
+    score = evaluate_board()
+    if score == 10: return score - depth
+    if score == -10: return score + depth
+    if not any(x == 0 for x in board): return 0
+    
+    if is_maximizing:
+        best = -math.inf
+        for i in range(9):
+            if board[i] == 0:
+                board[i] = 1
+                val = minimax(depth + 1, False, alpha, beta)
+                board[i] = 0
+                best = max(best, val)
+                alpha = max(alpha, best)
+                if beta <= alpha:
+                    break
+        return best
     else:
-        return "진단: 입력된 증상에 대한 규칙이 지식베이스에 없습니다."
+        best = math.inf
+        for i in range(9):
+            if board[i] == 0:
+                board[i] = -1
+                val = minimax(depth + 1, True, alpha, beta)
+                board[i] = 0
+                best = min(best, val)
+                beta = min(beta, best)
+                if beta <= alpha:
+                    break
+        return best
 
-patient_symptoms = ["기침", "발열"]
-print(expert_system_diagnosis(patient_symptoms))
-```
+def evaluate_board():
+    win_patterns = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], # 가로
+        [0, 3, 6], [1, 4, 7], [2, 5, 8], # 세로
+        [0, 4, 8], [2, 4, 6]             # 대각선
+    ]
+    for p in win_patterns:
+        s = board[p[0]] + board[p[1]] + board[p[2]]
+        if s == 3: return 10    # 플레이어 O 승리
+        if s == -3: return -10  # AI X 승리
+    return 0
 
----
+def find_best_move():
+    best_val = math.inf
+    best_move = -1
+    search_logs = []
+    
+    search_logs.append("🔍 [AI 연산 시작] 전체 의사결정 트리 실시간 분기 탐색 중...")
+    
+    for i in range(9):
+        if board[i] == 0:
+            board[i] = -1
+            move_val = minimax(0, True, -math.inf, math.inf)
+            board[i] = 0
+            search_logs.append(f"└─ 칸 {i} 탐색: 예상 결과 점수 = {move_val}")
+            
+            if move_val < best_val:
+                best_val = move_val
+                best_move = i
+                
+    search_logs.append(f"🎯 [최적 수 선정] 계산 완료! 가장 유리한 위치: 칸 {best_move} (예상 점수 {best_val})")
+    return best_move, search_logs
 
-## Section 3: 예측의 진화: 시간의 흐름에 따른 이론과 한계
+# UI 컴포넌트 선언
+log_output = widgets.Output()
+status_output = widgets.Output()
 
-> **💡 핵심 요약:** 데이터 처리 및 예측 모델링의 발전 과정을 3단계로 분류. 초기 데이터 처리에서 휴리스틱 탐색, 단순 통계적 예측으로의 고도화 흐름을 분석함.
+buttons = []
+for idx in range(9):
+    btn = widgets.Button(description="", layout=widgets.Layout(width='80px', height='80px', margin='4px'))
+    btn.style.font_weight = 'bold'
+    buttons.append(btn)
 
-* **1. 초기 단계 (기초 데이터 처리 및 서술적 분석):** 명시적 규칙에 따른 데이터 정렬, 필터링, 평균 계산 수행. 기계 자율 학습 기능은 부재함.
-* **2. 발전 단계 (고전적 휴리스틱과 탐색 이론):** 인간의 경험 법칙과 시행착오 전략을 알고리즘화하여 근사치를 도출함 (예: 미니맥스 알고리즘). 단, 범용성이 부족했음.
-* **3. 과도기 단계 (단순 통계적 예측 및 최적화):** 선형 및 로지스틱 회귀 등 통계적 모델 도입을 통해 과거 데이터 기반의 예측 수행. 단순 통계 규칙 의존으로 인해 기계의 자율적 적응 능력은 미흡함.
+grid_layout = widgets.GridBox(
+    buttons, 
+    layout=widgets.Layout(
+        grid_template_columns='repeat(3, 85px)', 
+        justify_items='center', 
+        justify_content='center',
+        margin='10px auto'
+    )
+)
 
-```python
-# [Code Example] 통계적 회귀를 이용한 단순 예측
-import numpy as np
-from sklearn.linear_model import LinearRegression
+def update_ui_states():
+    for i in range(9):
+        if board[i] == 1:
+            buttons[i].description = "O"
+            buttons[i].button_style = "info"
+            buttons[i].disabled = True
+        elif board[i] == -1:
+            buttons[i].description = "X"
+            buttons[i].button_style = "danger"
+            buttons[i].disabled = True
+        else:
+            buttons[i].description = ""
+            buttons[i].button_style = ""
+            buttons[i].disabled = game_over
 
-# 과거 데이터 (예: 공부 시간 대비 점수)
-X = np.array([[1], [2], [3], [4]]) # 공부 시간
-y = np.array([20, 40, 60, 80])     # 점수
-
-model = LinearRegression()
-model.fit(X, y) # 데이터의 선형 패턴 학습
-
-# 미래 데이터 예측 (5시간 공부했을 때)
-future_X = np.array([[5]])
-prediction = model.predict(future_X)
-print(f"5시간 공부 시 예상 점수: {prediction[0]}점")
-```
-
----
-
-## Section 4: 고전적 휴리스틱 및 탐색 알고리즘 (Classical Heuristics)
-
-> **💡 핵심 요약:** 문제 해결 성능 향상을 위한 탐색 탐구를 지원했으나, 개발자가 사전에 설정한 규칙 범위 밖의 새로운 환경에서는 적응 한계를 보임.
-
-* **등장 배경 및 개념:** 복잡한 연산 해결을 위해 인간의 경험 법칙, 패턴 인식, 시행착오 전략을 알고리즘에 반영하여 근사치를 산출함.
-* **이전 한계 극복 방법:** 정적 필터링·정렬 수준의 데이터 처리 한계를 극복하고 컴퓨터가 복잡한 탐색 문제를 스스로 수행하도록 유도함.
-* **해당 모델의 한계점:** 프로그래머가 명시한 로직을 이탈할 수 없어 동적 환경에서의 적응력과 일반화 성능이 부족했음.
-
-```python
-# [Code Example] 휴리스틱 기반 탐색 알고리즘 컨셉 (미니맥스)
-def minimax_heuristic_concept(game_state):
-    # 실제 게임 트리를 탐색하는 대신, 현재 상태를 평가하는 휴리스틱 함수
-    if game_state == "winning_position":
-        return 100
-    elif game_state == "losing_position":
-        return -100
-    else:
-        # 인간의 경험법칙을 적용한 대략적인 점수 산출
-        return 10
-
-state = "neutral_position"
-score = minimax_heuristic_concept(state)
-print(f"현재 게임 상태에 대한 휴리스틱 평가 점수: {score}")
-```
-
----
-
-## Section 5: 논리 및 지식 기반 전문가 시스템 (Expert Systems)
-
-> **💡 핵심 요약:** 특정 전문 도메인 내에서 뛰어난 해결 능력을 증명했으나, 기계에 인간 수준의 보편적 상식을 완전히 주입하는 데 실패하고 구현 병목을 겪음.
-
-* **등장 배경 및 개념:** 인간 전문가가 지닌 도메인 지식을 기호화하여 저장하고 연역적 추론 과정을 통해 결론을 도출함.
-* **이전 한계 극복 방법:** 단순 근사치 산출을 넘어 의료, 공학 등 전문 분야에서 실제 전문가와 유사한 진단 및 의사결정을 수행함.
-* **해당 모델의 한계점 (지식 공학의 병목과 상식 부재):** 현실 세계의 모든 논리와 지식을 수동 규칙으로 입력하는 데 한계가 존재했으며, 기초적 상식(Common sense) 결여로 예외 상황에서 시스템 오작동 발생함.
-
-```python
-# [Code Example] 지식베이스와 온톨로지 기반의 논리 탐색
-knowledge_base = {
-    "새": ["날개", "깃털", "비행가능"],
-    "펭귄": ["새", "수영가능", "비행불가능"] # 예외 상식 처리의 어려움
-}
-
-def query_knowledge(subject, trait):
-    if subject in knowledge_base and trait in knowledge_base[subject]:
+def check_game_end():
+    global game_over
+    score = evaluate_board()
+    if score == 10:
+        with status_output:
+            status_output.clear_output(wait=True)
+            display(HTML("<div style='background-color: #dbeafe; color: #1e40af; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold;'>🎉 플레이어(O)의 승리!</div>"))
+        game_over = True
+        update_ui_states()
+        return True
+    if score == -10:
+        with status_output:
+            status_output.clear_output(wait=True)
+            display(HTML("<div style='background-color: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold;'>🤖 AI(X)의 승리! (미니맥스 알고리즘 승)</div>"))
+        game_over = True
+        update_ui_states()
+        return True
+    if not any(x == 0 for x in board):
+        with status_output:
+            status_output.clear_output(wait=True)
+            display(HTML("<div style='background-color: #f1f5f9; color: #334155; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold;'>🤝 비겼습니다! (무승부)</div>"))
+        game_over = True
+        update_ui_states()
         return True
     return False
 
-# 예외 처리를 명시적으로 해주지 않으면 논리적 모순이 발생하기 쉬움
-print(f"펭귄은 비행이 가능한가?: {query_knowledge('펭귄', '비행가능')}")
+def make_ai_move():
+    if game_over: return
+    
+    with status_output:
+        status_output.clear_output(wait=True)
+        display(HTML("<div style='color: #64748b; font-style: italic; text-align: center;'>🤖 AI가 탐색 공간의 최적 수 계산 중...</div>"))
+        
+    ai_pos, logs = find_best_move()
+    if ai_pos != -1:
+        board[ai_pos] = -1
+        
+    with log_output:
+        log_output.clear_output(wait=True)
+        log_html = """
+        <div style="font-family: monospace; font-size: 0.82em; background-color: #1e293b; color: #e2e8f0; padding: 12px 16px; border-radius: 8px; max-height: 160px; overflow-y: auto; line-height: 1.5; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);">
+        """
+        for log in logs:
+            log_html += f"<div>{log}</div>"
+        log_html += "</div>"
+        display(HTML(log_html))
+        
+    update_ui_states()
+    if not check_game_end():
+        with status_output:
+            status_output.clear_output(wait=True)
+            display(HTML("<div style='color: #1e3a8a; text-align: center; font-weight: 600;'>🟢 플레이어 차례입니다. 빈칸을 클릭하세요.</div>"))
+
+def make_click_handler(index):
+    def on_click(b):
+        global game_over
+        if board[index] != 0 or game_over: return
+        board[index] = 1
+        update_ui_states()
+        if check_game_end(): return
+        make_ai_move()
+    return on_click
+
+for idx in range(9):
+    buttons[idx].on_click(make_click_handler(idx))
+
+reset_btn = widgets.Button(description="게임 초기화", button_style='warning', icon='refresh', layout=widgets.Layout(margin='15px auto'))
+def on_reset_click(b):
+    global board, game_over
+    board = [0] * 9
+    game_over = False
+    update_ui_states()
+    with status_output:
+        status_output.clear_output(wait=True)
+        display(HTML("<div style='color: #1e3a8a; text-align: center; font-weight: 600;'>🟢 플레이어 차례입니다. 빈칸을 클릭하세요.</div>"))
+    with log_output:
+        log_output.clear_output(wait=True)
+        display(HTML("<div style='color: #64748b; font-size: 0.85em; text-align: center; border: 1px dashed #cbd5e1; padding: 15px; border-radius: 8px;'>AI 탐색 로그가 여기에 출력됩니다.</div>"))
+
+reset_btn.on_click(on_reset_click)
+
+update_ui_states()
+with status_output:
+    status_output.clear_output()
+    display(HTML("<div style='color: #1e3a8a; text-align: center; font-weight: 600;'>🟢 플레이어 차례입니다. 빈칸을 클릭하세요. (O: 플레이어, X: AI)</div>"))
+with log_output:
+    log_output.clear_output()
+    display(HTML("<div style='color: #64748b; font-size: 0.85em; text-align: center; border: 1px dashed #cbd5e1; padding: 15px; border-radius: 8px;'>AI 탐색 로그가 여기에 출력됩니다.</div>"))
+
+display(HTML("<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🎮 미니맥스 휴리스틱 틱택토 게임</h4>"))
+display(grid_layout)
+display(status_output)
+display(log_output)
+display(widgets.HBox([reset_btn], layout=widgets.Layout(justify_content='center')))
+```
+
+---
+
+## Section 3: 기호주의 AI와 지식 기반 전문가 시스템 (1970~1980년대)
+
+> **💡 핵심 요약:** 인간 전문가의 지식을 컴퓨터가 이해할 수 있는 기호와 규칙으로 부호화하여 문제를 해결하는 기호주의 패러다임. 의료 진단 등 특정 기술 분야에서 눈부신 성과를 냈으나, 지식 공학의 병목과 상식 부재, 프레임 문제 등의 딜레마로 한계를 드러냄.
+
+* **3.1 물리적 기호 시스템 가설과 지식 표현:**
+  * **기호주의(Symbolic AI):** 인간의 지능이 기호(Symbol)를 논리 규칙으로 조작하는 연산 과정과 같다는 가설. 세상의 지식을 1차 술어 논리나 규칙, 시맨틱 웹 등의 온톨로지(Ontology) 형태로 부호화함.
+  * **아키텍처 설계:** 시스템 내부를 전문가의 규칙을 담은 **지식 베이스(Knowledge Base)**와, 이를 가공하여 논리적 결론을 도출하는 **추론 엔진(Inference Engine)**으로 분리하여 구현함.
+* **3.2 추론 엔진의 작동 방식 및 전문가 시스템:**
+  * **전방향(Forward Chaining) 및 역방향(Backward Chaining) 추론:** 주어진 사실로부터 규칙을 대조해 결론을 유도하거나(전방향), 목표 가설을 설정한 뒤 이를 증명하기 위한 전제 조건들을 역으로 추적함(역방향).
+  * **대표적 성과:** 의료 진단 보조 시스템인 **MYCIN**처럼, 특정 협소한 전문 분야(Narrow Domain)에서 명확한 인과관계 추론 경로를 제공하며 실제 전문가 수준의 성능을 입증함.
+* **3.3 지식 공학의 병목과 근본적 CS 딜레마:**
+  * **지식 공학의 병목:** 인간의 지식을 일일이 IF-THEN 규칙으로 정제하여 기계에 코딩하는 과정의 한계와 비효율성.
+  * **프레임 문제(Frame Problem):** 새로운 행동을 취할 때 세상의 어떤 정보가 변하고 변하지 않는지를 컴퓨터가 전부 연산하려다 과부하에 걸리는 문제.
+  * **심볼 그라운딩 문제(Symbol Grounding Problem):** 컴퓨터 내부의 기호들이 실제 물리 세계의 실체나 감각적 의미에 링크(Grounding)되지 않아, 단어의 피상적인 대조에 그쳐 모순에 취약하다는 문제 (예: 모든 상식을 기록하려다 좌절한 Cyc 프로젝트).
+
+```python
+# [Code Example] 전문가 시스템 기반 의료 진단 (MYCIN 모방 인터랙티브 대시보드)
+import ipywidgets as widgets
+from IPython.display import display, HTML
+import time
+
+# 지식 베이스 정의 (규칙과 진단 결과, 처방안)
+rules = [
+    {
+        "conditions": {"발열", "기침", "인후통"},
+        "diagnosis": "급성 상기도 감염 (감기)",
+        "prescription": "충분한 휴식, 수분 섭취 및 필요 시 해열진통제 복용을 권장합니다.",
+        "severity": "mild"
+    },
+    {
+        "conditions": {"고열", "기침", "근육통", "오한"},
+        "diagnosis": "인플루엔자 (독감)",
+        "prescription": "유전자 검사 또는 신속항원검사를 권장하며, 필요 시 타미플루 등 항바이러스제 처방이 필요합니다.",
+        "severity": "moderate"
+    },
+    {
+        "conditions": {"복통", "구토", "설사"},
+        "diagnosis": "급성 위장염 (식중독)",
+        "prescription": "탈수 예방을 위한 이온음료 섭취와 자극적인 음식을 피하고 증상 지속 시 내과 방문을 권장합니다.",
+        "severity": "moderate"
+    },
+    {
+        "conditions": {"복통", "고열", "우하복부 압통"},
+        "diagnosis": "급성 맹장염 (충수염 의심)",
+        "prescription": "복부 초음파 또는 CT 촬영이 시급하며, 수술적 치료가 필요할 수 있으니 즉시 응급실 방문을 권장합니다.",
+        "severity": "critical"
+    }
+]
+
+# 추론 엔진 로직 (Forward Chaining 모방)
+def infer_diagnosis(symptoms):
+    steps = []
+    steps.append(f"🔍 [1단계] 감지된 증상 분석: {', '.join(symptoms) if symptoms else '없음'}")
+    
+    if not symptoms:
+        return None, steps, "증상이 선택되지 않았습니다."
+    
+    matched_rules = []
+    for i, r in enumerate(rules):
+        conds = r["conditions"]
+        intersection = conds.intersection(symptoms)
+        match_ratio = len(intersection) / len(conds)
+        steps.append(f"⚙️ [추론 진행] 규칙 {i+1} 검사 ({', '.join(conds)}): 일치 항목 {len(intersection)}/{len(conds)} (일치율 {match_ratio*100:.0f}%)")
+        if match_ratio >= 0.6:  # 60% 이상 일치 시 후보군 등록
+            matched_rules.append((r, match_ratio))
+            
+    if not matched_rules:
+        steps.append("❌ [결론] 지식 베이스 내에서 일치하는 규칙을 찾지 못했습니다.")
+        return None, steps, "알 수 없는 증상군입니다. 일반 내원 진료를 권장합니다."
+    
+    # 일치율이 가장 높은 규칙 선택
+    matched_rules.sort(key=lambda x: x[1], reverse=True)
+    best_rule, ratio = matched_rules[0]
+    steps.append(f"✅ [결론 도출] 가장 일치율이 높은 규칙 매칭 성공: '{best_rule['diagnosis']}' (일치율 {ratio*100:.0f}%)")
+    return best_rule, steps, None
+
+# UI 상태 및 이벤트 처리
+output_area = widgets.Output()
+
+# 증상 체크박스 생성
+symptom_options = ["발열", "고열", "기침", "인후통", "근육통", "오한", "복통", "구토", "설사", "우하복부 압통"]
+checkboxes = [widgets.Checkbox(value=False, description=s, layout=widgets.Layout(width='auto', margin='2px 10px')) for s in symptom_options]
+
+# 체크박스 그리드 배치
+checkbox_grid = widgets.GridBox(
+    checkboxes, 
+    layout=widgets.Layout(
+        grid_template_columns="repeat(3, minmax(100px, 1fr))",
+        width='100%', 
+        margin='10px 0'
+    )
+)
+
+diagnose_btn = widgets.Button(
+    description="전문가 시스템 추론 실행", 
+    button_style='primary', 
+    icon='search',
+    layout=widgets.Layout(width='250px', height='40px', margin='10px auto')
+)
+
+def on_diagnose_click(b):
+    selected_symptoms = {cb.description for cb in checkboxes if cb.value}
+    
+    with output_area:
+        output_area.clear_output(wait=True)
+        
+        # 추론 과정 로딩 연출
+        display(HTML("<div>⏳ <strong>전문가 시스템 지식베이스 탐색 중...</strong></div>"))
+        time.sleep(0.5)
+        
+        best_rule, steps, err_msg = infer_diagnosis(selected_symptoms)
+        
+        # HTML 렌더링 구성
+        html_str = """
+        <div style="font-family: 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 15px 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+            <div style="background-color: #1e293b; color: white; padding: 12px 16px; font-weight: 600;">
+                🧠 MYCIN Inference Engine - 추론 추적 로그
+            </div>
+            <div style="background-color: #f8fafc; padding: 16px; font-family: monospace; font-size: 0.85em; line-height: 1.6; border-bottom: 1px solid #e2e8f0; max-height: 200px; overflow-y: auto;">
+        """
+        for step in steps:
+            html_str += f"<div style='margin-bottom: 6px;'>{step}</div>"
+        html_str += "</div>"
+        
+        # 진단 결과 카드 구성
+        if best_rule:
+            sev_colors = {
+                "mild": {"bg": "#f0fdf4", "border": "#bbf7d0", "text": "#166534", "badge": "#22c55e"},
+                "moderate": {"bg": "#fffbeb", "border": "#fde68a", "text": "#92400e", "badge": "#f59e0b"},
+                "critical": {"bg": "#fef2f2", "border": "#fecaca", "text": "#991b1b", "badge": "#ef4444"}
+            }
+            c = sev_colors[best_rule["severity"]]
+            
+            html_str += f"""
+            <div style="background-color: {c['bg']}; border-left: 5px solid {c['badge']}; padding: 20px; color: {c['text']};">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h4 style="margin: 0; font-size: 1.2em; font-weight: 700;">🏥 {best_rule['diagnosis']}</h4>
+                    <span style="background-color: {c['badge']}; color: white; font-size: 0.75em; padding: 2px 8px; border-radius: 9999px; font-weight: bold;">
+                        {best_rule['severity'].upper()}
+                    </span>
+                </div>
+                <p style="margin: 0 0 8px 0; font-size: 0.95em; line-height: 1.5;"><strong>추천 처방:</strong> {best_rule['prescription']}</p>
+                <div style="font-size: 0.8em; color: #64748b; margin-top: 12px; border-top: 1px solid {c['border']}; padding-top: 8px;">
+                    * 본 진단은 기호주의 AI(규칙 기반 전문가 시스템) 규칙 대조를 통한 간이 모의 결과입니다.
+                </div>
+            </div>
+            """
+        else:
+            html_str += f"""
+            <div style="background-color: #f1f5f9; border-left: 5px solid #64748b; padding: 20px; color: #334155;">
+                <h4 style="margin: 0 0 8px 0; font-size: 1.1em; font-weight: 700;">⚠️ 진단 불가</h4>
+                <p style="margin: 0; font-size: 0.95em;">{err_msg}</p>
+            </div>
+            """
+            
+        html_str += "</div>"
+        display(HTML(html_str))
+
+diagnose_btn.on_click(on_diagnose_click)
+
+# 출력
+display(HTML("<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🩺 전문가 진단 테스트 (증상을 여러 개 선택해 보세요)</h4>"))
+display(checkbox_grid)
+display(widgets.HBox([diagnose_btn], layout=widgets.Layout(justify_content='center')))
+display(output_area)
+```
+
+```python
+# [Code Example] 동적 지식베이스와 연역 추론 엔진 시뮬레이터 (온톨로지 체이닝 체커)
+import ipywidgets as widgets
+from IPython.display import display, HTML
+import time
+
+# 지식 베이스 사전 초기화 (A -> B 관계, IF A THEN B)
+knowledge_rules = {
+    "소크라테스": {"인간"},
+    "인간": {"필멸자"},
+    "필멸자": {"죽음"},
+    "새": {"날개", "깃털", "비행가능"},
+    "펭귄": {"새", "수영가능"},
+    "비행불가능": {"날수없음"}
+}
+
+# 예외/부정 규칙 등록 (펭귄은 비행가능하다는 상속은 예외 조건으로 모순 차단)
+negations = {
+    ("펭귄", "비행가능")
+}
+
+# 추론 함수 (DFS/BFS 기반 경로 체이닝 탐색)
+def forward_chaining(start, target, path=None, visited=None):
+    if path is None: path = [start]
+    if visited is None: visited = set()
+    if start == target: return path, True
+    visited.add(start)
+    
+    if start in knowledge_rules:
+        for parent in knowledge_rules[start]:
+            if (path[0], parent) in negations: continue
+            if parent not in visited:
+                new_path, success = forward_chaining(parent, target, path + [parent], visited)
+                if success: return new_path, True
+    return path, False
+
+# UI 요소 생성
+rule_display = widgets.Output()
+infer_output = widgets.Output()
+
+subj_input = widgets.Text(placeholder="예: 소크라테스", description="주어(하위):", layout=widgets.Layout(width='45%'))
+obj_input = widgets.Text(placeholder="예: 인간", description="속성(상위):", layout=widgets.Layout(width='45%'))
+add_rule_btn = widgets.Button(description="규칙 추가", button_style='info', icon='plus', layout=widgets.Layout(width='90px'))
+
+query_subj = widgets.Text(placeholder="예: 소크라테스", description="주어(A):", layout=widgets.Layout(width='45%'))
+query_obj = widgets.Text(placeholder="예: 죽음", description="은(는) B인가?:", layout=widgets.Layout(width='45%'))
+query_btn = widgets.Button(description="연역 추론 검증", button_style='primary', icon='cogs', layout=widgets.Layout(width='150px'))
+
+def render_rules():
+    with rule_display:
+        rule_display.clear_output(wait=True)
+        html_str = """
+        <div style="font-family: sans-serif; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; max-height: 180px; overflow-y: auto;">
+            <strong style="color: #334155; font-size: 0.9em;">📚 현재 지식베이스 규칙 (IF A THEN B):</strong>
+            <ul style="margin: 8px 0 0 0; padding-left: 20px; font-size: 0.85em; color: #475569; line-height: 1.5;">
+        """
+        for k, vals in knowledge_rules.items():
+            for v in vals:
+                is_neg = " (예외 모순 정의 존재)" if (k, v) in negations else ""
+                html_str += f"<li><strong>{k}</strong> &rarr; <strong>{v}</strong>{is_neg}</li>"
+        html_str += "</ul></div>"
+        display(HTML(html_str))
+
+def on_add_rule_click(b):
+    s = subj_input.value.strip()
+    o = obj_input.value.strip()
+    if s and o:
+        if s not in knowledge_rules: knowledge_rules[s] = set()
+        knowledge_rules[s].add(o)
+        subj_input.value = ""
+        obj_input.value = ""
+        render_rules()
+
+add_rule_btn.on_click(on_add_rule_click)
+
+def on_query_click(b):
+    s = query_subj.value.strip()
+    o = query_obj.value.strip()
+    
+    with infer_output:
+        infer_output.clear_output(wait=True)
+        if not s or not o:
+            display(HTML("<div style='color: #ef4444;'>주어와 속성을 입력하세요.</div>"))
+            return
+            
+        display(HTML("<div>🔄 추론 체인 탐색 중...</div>"))
+        time.sleep(0.4)
+        
+        path, success = forward_chaining(s, o)
+        chain_visual = " &rarr; ".join([f"<span style='background-color:#e0f2fe; padding:2px 8px; border-radius:4px; font-weight:bold; color:#0369a1;'>{node}</span>" for node in path])
+        
+        if success:
+            html_result = f"""
+            <div style="font-family: sans-serif; border: 1px solid #bbf7d0; background-color: #f0fdf4; border-radius: 8px; padding: 15px; margin-top: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                <div style="color: #166534; font-weight: bold; font-size: 1.05em; display: flex; align-items: center; gap: 8px;">
+                    ✅ 연역적 논리 추론 성공!
+                </div>
+                <div style="margin: 12px 0; font-size: 0.95em; color: #1e293b;">
+                    <strong>추론 체인 경로:</strong> {chain_visual}
+                </div>
+                <div style="font-size: 0.9em; color: #15803d; line-height: 1.5;">
+                    &bull; 지식 베이스의 사실들에 근거하여, <strong>"{s}"은(는) "{o}"이(가) 참(True)</strong>임이 연역적으로 증명되었습니다.
+                </div>
+            </div>
+            """
+        else:
+            is_negated = False
+            for step in path:
+                if (s, o) in negations or (step, o) in negations:
+                    is_negated = True
+                    break
+            
+            if is_negated:
+                html_result = f"""
+                <div style="font-family: sans-serif; border: 1px solid #fca5a5; background-color: #fef2f2; border-radius: 8px; padding: 15px; margin-top: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                    <div style="color: #991b1b; font-weight: bold; font-size: 1.05em; display: flex; align-items: center; gap: 8px;">
+                        🚫 논리적 모순 감지 (추론 차단)
+                    </div>
+                    <div style="margin: 12px 0; font-size: 0.95em; color: #1e293b;">
+                        <strong>탐색 시도 경로:</strong> {chain_visual} &rarr; <span style='background-color:#fee2e2; padding:2px 8px; border-radius:4px; font-weight:bold; color:#b91c1c;'>{o} (차단됨)</span>
+                    </div>
+                    <div style="font-size: 0.9em; color: #b91c1c; line-height: 1.5;">
+                        &bull; <strong>"{s}"은(는) "{o}"이(가) 될 수 없습니다.</strong> 지식 베이스 내 예외 차단 규칙에 의해 연역적 추론이 명시적으로 제한되었습니다.
+                    </div>
+                </div>
+                """
+            else:
+                html_result = f"""
+                <div style="font-family: sans-serif; border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 8px; padding: 15px; margin-top: 10px;">
+                    <div style="color: #475569; font-weight: bold; font-size: 1.05em; display: flex; align-items: center; gap: 8px;">
+                        ❓ 논리 규칙 단절 (증명 불가)
+                    </div>
+                    <div style="margin: 12px 0; font-size: 0.95em; color: #1e293b;">
+                        <strong>탐색 실패 지점:</strong> {chain_visual} &slarr; (규칙 부재)
+                    </div>
+                    <div style="font-size: 0.9em; color: #475569; line-height: 1.5;">
+                        &bull; 현재 지식 베이스상에서 <strong>"{s}"와(과) "{o}" 사이의 연결 고리를 도출할 수 없습니다.</strong> 규칙이 결여되었거나 상식 추론의 단절 한계에 도달했습니다.
+                    </div>
+                </div>
+                """
+        display(HTML(html_result))
+
+query_btn.on_click(on_query_click)
+
+display(HTML("<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🌳 동적 연역 추론 엔진 시뮬레이터 (규칙을 추가하고 추론을 돌려보세요)</h4>"))
+display(rule_display)
+render_rules()
+
+rule_inputs = widgets.HBox([subj_input, obj_input, add_rule_btn], layout=widgets.Layout(align_items='center', margin='10px 0'))
+query_inputs = widgets.HBox([query_subj, query_obj, query_btn], layout=widgets.Layout(align_items='center', margin='10px 0'))
+
+display(HTML("<strong style='font-size:0.85em; color:#475569;'>➕ 1. 새 논리 규칙 정의 (예: 그리스인 &rarr; 인간):</strong>"))
+display(rule_inputs)
+display(HTML("<strong style='font-size:0.85em; color:#475569;'>🔎 2. 지식 베이스 기반 연역 추론 검증 (예: 펭귄 &rarr; 비행가능):</strong>"))
+display(query_inputs)
+display(infer_output)
 ```
 
 ---
