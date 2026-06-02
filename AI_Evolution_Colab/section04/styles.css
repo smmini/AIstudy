@@ -1,0 +1,51 @@
+/* Section 04: 통계적 회귀 예측기 스타일 */
+
+.regression-container {
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    max-width: 600px;
+    margin: 10px 0;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+.regression-info {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 15px;
+}
+
+.regression-formula-label {
+    font-size: 0.85em;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.regression-formula {
+    font-family: monospace;
+    font-size: 1.05em;
+    color: #0f172a;
+    margin-top: 4px;
+}
+
+.regression-score-label {
+    font-size: 0.85em;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.regression-score-value {
+    font-size: 1.4em;
+    color: #10b981;
+    font-weight: 800;
+    margin-top: 2px;
+}

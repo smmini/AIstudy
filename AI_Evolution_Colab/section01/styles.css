@@ -1,0 +1,69 @@
+/* Section 01: 튜링 테스트 챗봇 스타일 */
+
+.chat-container {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    max-width: 500px;
+    margin: 10px auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+.chat-header {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white;
+    padding: 16px;
+    font-weight: 600;
+    text-align: center;
+    font-size: 1.15em;
+}
+
+.chat-body {
+    padding: 20px;
+    height: 320px;
+    overflow-y: auto;
+    background-color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.chat-empty {
+    align-self: center;
+    background-color: #eff6ff;
+    color: #1e40af;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.9em;
+    margin: 60px auto;
+    text-align: center;
+    line-height: 1.5;
+    border: 1px dashed #bfdbfe;
+}
+
+.bubble-user {
+    align-self: flex-end;
+    background-color: #2563eb;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 16px 16px 4px 16px;
+    max-width: 75%;
+    font-size: 0.9em;
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+    word-break: break-all;
+}
+
+.bubble-bot {
+    align-self: flex-start;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    padding: 10px 14px;
+    border-radius: 16px 16px 16px 4px;
+    max-width: 75%;
+    font-size: 0.9em;
+    border: 1px solid #e2e8f0;
+    word-break: break-all;
+}

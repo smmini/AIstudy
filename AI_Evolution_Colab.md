@@ -32,6 +32,8 @@ import ipywidgets as widgets
 from IPython.display import display, HTML
 
 # 챗봇 응답 로직
+
+
 def simple_chatbot(user_input):
     rules = {
         "안녕": "안녕하세요! 저는 1950년대 튜링의 대화식 모방 게임 테스트를 모방한 챗봇입니다.",
@@ -44,10 +46,13 @@ def simple_chatbot(user_input):
             return rules[key]
     return "이해하기 어려운 입력입니다. 다른 키워드로 대화해 보세요! (추천 키워드: 안녕, 이름, 생각, 튜링)"
 
+
 # 대화 기록 상태 저장
 chat_history = []
 
 # HTML/CSS 기반 말풍선 렌더링 함수
+
+
 def render_chat():
     html_content = """
     <div style="font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 500px; margin: 10px auto; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); overflow: hidden; background-color: #ffffff;">
@@ -58,7 +63,7 @@ def render_chat():
         <!-- 대화 영역 -->
         <div style="padding: 20px; height: 320px; overflow-y: auto; background-color: #f8fafc; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #f1f5f9;">
     """
-    
+
     if not chat_history:
         html_content += """
         <div style="align-self: center; background-color: #eff6ff; color: #1e40af; padding: 12px 16px; border-radius: 12px; font-size: 0.9em; margin: 60px auto; text-align: center; line-height: 1.5; border: 1px dashed #bfdbfe;">
@@ -81,19 +86,29 @@ def render_chat():
                     {msg}
                 </div>
                 """
-                
+
     html_content += """
         </div>
     </div>
     """
     return HTML(html_content)
 
+
 # ipywidgets 위젯 요소 선언
 output_area = widgets.Output()
-input_box = widgets.Text(placeholder="여기에 질문을 입력하세요 (예: 안녕)", layout=widgets.Layout(width='78%'))
-send_button = widgets.Button(description="보내기", button_style='info', layout=widgets.Layout(width='20%'))
+input_box = widgets.Text(
+    placeholder="여기에 질문을 입력하세요 (예: 안녕)",
+    layout=widgets.Layout(
+        width='78%'))
+send_button = widgets.Button(
+    description="보내기",
+    button_style='info',
+    layout=widgets.Layout(
+        width='20%'))
 
 # 전송 이벤트 핸들러
+
+
 def handle_send(sender):
     user_text = input_box.value.strip()
     if not user_text:
@@ -101,11 +116,12 @@ def handle_send(sender):
     chat_history.append(("user", user_text))
     bot_response = simple_chatbot(user_text)
     chat_history.append(("bot", bot_response))
-    
+
     input_box.value = ""
     with output_area:
         output_area.clear_output(wait=True)
         display(render_chat())
+
 
 send_button.on_click(handle_send)
 input_box.on_submit(handle_send)
@@ -115,7 +131,8 @@ with output_area:
     display(render_chat())
 
 display(output_area)
-display(widgets.HBox([input_box, send_button], layout=widgets.Layout(justify_content='center', margin='10px 0')))
+display(widgets.HBox([input_box, send_button], layout=widgets.Layout(
+    justify_content='center', margin='10px 0')))
 ```
 
 
@@ -146,12 +163,17 @@ board = [0] * 9
 game_over = False
 
 # 미니맥스 알고리즘 (알파-베타 가지치기 추가 버전)
+
+
 def minimax(depth, is_maximizing, alpha, beta):
     score = evaluate_board()
-    if score == 10: return score - depth
-    if score == -10: return score + depth
-    if not any(x == 0 for x in board): return 0
-    
+    if score == 10:
+        return score - depth
+    if score == -10:
+        return score + depth
+    if not any(x == 0 for x in board):
+        return 0
+
     if is_maximizing:
         best = -math.inf
         for i in range(9):
@@ -177,38 +199,44 @@ def minimax(depth, is_maximizing, alpha, beta):
                     break
         return best
 
+
 def evaluate_board():
     win_patterns = [
-        [0, 1, 2], [3, 4, 5], [6, 7, 8], # 가로
-        [0, 3, 6], [1, 4, 7], [2, 5, 8], # 세로
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],  # 가로
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],  # 세로
         [0, 4, 8], [2, 4, 6]             # 대각선
     ]
     for p in win_patterns:
         s = board[p[0]] + board[p[1]] + board[p[2]]
-        if s == 3: return 10    # 플레이어 O 승리
-        if s == -3: return -10  # AI X 승리
+        if s == 3:
+            return 10    # 플레이어 O 승리
+        if s == -3:
+            return -10  # AI X 승리
     return 0
+
 
 def find_best_move():
     best_val = math.inf
     best_move = -1
     search_logs = []
-    
+
     search_logs.append("🔍 [AI 연산 시작] 전체 의사결정 트리 실시간 분기 탐색 중...")
-    
+
     for i in range(9):
         if board[i] == 0:
             board[i] = -1
             move_val = minimax(0, True, -math.inf, math.inf)
             board[i] = 0
             search_logs.append(f"└─ 칸 {i} 탐색: 예상 결과 점수 = {move_val}")
-            
+
             if move_val < best_val:
                 best_val = move_val
                 best_move = i
-                
-    search_logs.append(f"🎯 [최적 수 선정] 계산 완료! 가장 유리한 위치: 칸 {best_move} (예상 점수 {best_val})")
+
+    search_logs.append(
+        f"🎯 [최적 수 선정] 계산 완료! 가장 유리한 위치: 칸 {best_move} (예상 점수 {best_val})")
     return best_move, search_logs
+
 
 # UI 컴포넌트 선언
 log_output = widgets.Output()
@@ -216,19 +244,25 @@ status_output = widgets.Output()
 
 buttons = []
 for idx in range(9):
-    btn = widgets.Button(description="", layout=widgets.Layout(width='80px', height='80px', margin='4px'))
+    btn = widgets.Button(
+        description="",
+        layout=widgets.Layout(
+            width='80px',
+            height='80px',
+            margin='4px'))
     btn.style.font_weight = 'bold'
     buttons.append(btn)
 
 grid_layout = widgets.GridBox(
-    buttons, 
+    buttons,
     layout=widgets.Layout(
-        grid_template_columns='repeat(3, 85px)', 
-        justify_items='center', 
+        grid_template_columns='repeat(3, 85px)',
+        justify_items='center',
         justify_content='center',
         margin='10px auto'
     )
 )
+
 
 def update_ui_states():
     for i in range(9):
@@ -244,6 +278,7 @@ def update_ui_states():
             buttons[i].description = ""
             buttons[i].button_style = ""
             buttons[i].disabled = game_over
+
 
 def check_game_end():
     global game_over
@@ -271,17 +306,20 @@ def check_game_end():
         return True
     return False
 
+
 def make_ai_move():
-    if game_over: return
-    
+    if game_over:
+        return
+
     with status_output:
         status_output.clear_output(wait=True)
-        display(HTML("<div style='color: #64748b; font-style: italic; text-align: center;'>🤖 AI가 탐색 공간의 최적 수 계산 중...</div>"))
-        
+        display(HTML(
+            "<div style='color: #64748b; font-style: italic; text-align: center;'>🤖 AI가 탐색 공간의 최적 수 계산 중...</div>"))
+
     ai_pos, logs = find_best_move()
     if ai_pos != -1:
         board[ai_pos] = -1
-        
+
     with log_output:
         log_output.clear_output(wait=True)
         log_html = """
@@ -291,27 +329,39 @@ def make_ai_move():
             log_html += f"<div>{log}</div>"
         log_html += "</div>"
         display(HTML(log_html))
-        
+
     update_ui_states()
     if not check_game_end():
         with status_output:
             status_output.clear_output(wait=True)
-            display(HTML("<div style='color: #1e3a8a; text-align: center; font-weight: 600;'>🟢 플레이어 차례입니다. 빈칸을 클릭하세요.</div>"))
+            display(
+                HTML("<div style='color: #1e3a8a; text-align: center; font-weight: 600;'>🟢 플레이어 차례입니다. 빈칸을 클릭하세요.</div>"))
+
 
 def make_click_handler(index):
     def on_click(b):
         global game_over
-        if board[index] != 0 or game_over: return
+        if board[index] != 0 or game_over:
+            return
         board[index] = 1
         update_ui_states()
-        if check_game_end(): return
+        if check_game_end():
+            return
         make_ai_move()
     return on_click
+
 
 for idx in range(9):
     buttons[idx].on_click(make_click_handler(idx))
 
-reset_btn = widgets.Button(description="게임 초기화", button_style='warning', icon='refresh', layout=widgets.Layout(margin='15px auto'))
+reset_btn = widgets.Button(
+    description="게임 초기화",
+    button_style='warning',
+    icon='refresh',
+    layout=widgets.Layout(
+        margin='15px auto'))
+
+
 def on_reset_click(b):
     global board, game_over
     board = [0] * 9
@@ -319,10 +369,12 @@ def on_reset_click(b):
     update_ui_states()
     with status_output:
         status_output.clear_output(wait=True)
-        display(HTML("<div style='color: #1e3a8a; text-align: center; font-weight: 600;'>🟢 플레이어 차례입니다. 빈칸을 클릭하세요.</div>"))
+        display(HTML(
+            "<div style='color: #1e3a8a; text-align: center; font-weight: 600;'>🟢 플레이어 차례입니다. 빈칸을 클릭하세요.</div>"))
     with log_output:
         log_output.clear_output(wait=True)
         display(HTML("<div style='color: #64748b; font-size: 0.85em; text-align: center; border: 1px dashed #cbd5e1; padding: 15px; border-radius: 8px;'>AI 탐색 로그가 여기에 출력됩니다.</div>"))
+
 
 reset_btn.on_click(on_reset_click)
 
@@ -338,7 +390,11 @@ display(HTML("<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🎮 미니맥스 
 display(grid_layout)
 display(status_output)
 display(log_output)
-display(widgets.HBox([reset_btn], layout=widgets.Layout(justify_content='center')))
+display(
+    widgets.HBox(
+        [reset_btn],
+        layout=widgets.Layout(
+            justify_content='center')))
 ```
 
 ---
@@ -393,68 +449,99 @@ rules = [
 ]
 
 # 추론 엔진 로직 (Forward Chaining 모방)
+
+
 def infer_diagnosis(symptoms):
     steps = []
-    steps.append(f"🔍 [1단계] 감지된 증상 분석: {', '.join(symptoms) if symptoms else '없음'}")
-    
+    steps.append(
+        f"🔍 [1단계] 감지된 증상 분석: {
+            ', '.join(symptoms) if symptoms else '없음'}")
+
     if not symptoms:
         return None, steps, "증상이 선택되지 않았습니다."
-    
+
     matched_rules = []
     for i, r in enumerate(rules):
         conds = r["conditions"]
         intersection = conds.intersection(symptoms)
         match_ratio = len(intersection) / len(conds)
-        steps.append(f"⚙️ [추론 진행] 규칙 {i+1} 검사 ({', '.join(conds)}): 일치 항목 {len(intersection)}/{len(conds)} (일치율 {match_ratio*100:.0f}%)")
+        steps.append(
+            f"⚙️ [추론 진행] 규칙 {
+                i+1} 검사 ({
+                ', '.join(conds)}): 일치 항목 {
+                len(intersection)}/{
+                    len(conds)} (일치율 {
+                        match_ratio*100:.0f}%)")
         if match_ratio >= 0.6:  # 60% 이상 일치 시 후보군 등록
             matched_rules.append((r, match_ratio))
-            
+
     if not matched_rules:
         steps.append("❌ [결론] 지식 베이스 내에서 일치하는 규칙을 찾지 못했습니다.")
         return None, steps, "알 수 없는 증상군입니다. 일반 내원 진료를 권장합니다."
-    
+
     # 일치율이 가장 높은 규칙 선택
     matched_rules.sort(key=lambda x: x[1], reverse=True)
     best_rule, ratio = matched_rules[0]
-    steps.append(f"✅ [결론 도출] 가장 일치율이 높은 규칙 매칭 성공: '{best_rule['diagnosis']}' (일치율 {ratio*100:.0f}%)")
+    steps.append(
+        f"✅ [결론 도출] 가장 일치율이 높은 규칙 매칭 성공: '{
+            best_rule['diagnosis']}' (일치율 {
+            ratio*100:.0f}%)")
     return best_rule, steps, None
+
 
 # UI 상태 및 이벤트 처리
 output_area = widgets.Output()
 
 # 증상 체크박스 생성
-symptom_options = ["발열", "고열", "기침", "인후통", "근육통", "오한", "복통", "구토", "설사", "우하복부 압통"]
-checkboxes = [widgets.Checkbox(value=False, description=s, layout=widgets.Layout(width='auto', margin='2px 10px')) for s in symptom_options]
+symptom_options = [
+    "발열",
+    "고열",
+    "기침",
+    "인후통",
+    "근육통",
+    "오한",
+    "복통",
+    "구토",
+    "설사",
+    "우하복부 압통"]
+checkboxes = [
+    widgets.Checkbox(
+        value=False,
+        description=s,
+        layout=widgets.Layout(
+            width='auto',
+            margin='2px 10px')) for s in symptom_options]
 
 # 체크박스 그리드 배치
 checkbox_grid = widgets.GridBox(
-    checkboxes, 
+    checkboxes,
     layout=widgets.Layout(
         grid_template_columns="repeat(3, minmax(100px, 1fr))",
-        width='100%', 
+        width='100%',
         margin='10px 0'
     )
 )
 
 diagnose_btn = widgets.Button(
-    description="전문가 시스템 추론 실행", 
-    button_style='primary', 
+    description="전문가 시스템 추론 실행",
+    button_style='primary',
     icon='search',
     layout=widgets.Layout(width='250px', height='40px', margin='10px auto')
 )
 
+
 def on_diagnose_click(b):
     selected_symptoms = {cb.description for cb in checkboxes if cb.value}
-    
+
     with output_area:
         output_area.clear_output(wait=True)
-        
+
         # 추론 과정 로딩 연출
         display(HTML("<div>⏳ <strong>전문가 시스템 지식베이스 탐색 중...</strong></div>"))
         time.sleep(0.5)
-        
+
         best_rule, steps, err_msg = infer_diagnosis(selected_symptoms)
-        
+
         # HTML 렌더링 구성
         html_str = """
         <div style="font-family: 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 15px 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
@@ -466,7 +553,7 @@ def on_diagnose_click(b):
         for step in steps:
             html_str += f"<div style='margin-bottom: 6px;'>{step}</div>"
         html_str += "</div>"
-        
+
         # 진단 결과 카드 구성
         if best_rule:
             sev_colors = {
@@ -475,7 +562,7 @@ def on_diagnose_click(b):
                 "critical": {"bg": "#fef2f2", "border": "#fecaca", "text": "#991b1b", "badge": "#ef4444"}
             }
             c = sev_colors[best_rule["severity"]]
-            
+
             html_str += f"""
             <div style="background-color: {c['bg']}; border-left: 5px solid {c['badge']}; padding: 20px; color: {c['text']};">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -497,16 +584,21 @@ def on_diagnose_click(b):
                 <p style="margin: 0; font-size: 0.95em;">{err_msg}</p>
             </div>
             """
-            
+
         html_str += "</div>"
         display(HTML(html_str))
+
 
 diagnose_btn.on_click(on_diagnose_click)
 
 # 출력
 display(HTML("<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🩺 전문가 진단 테스트 (증상을 여러 개 선택해 보세요)</h4>"))
 display(checkbox_grid)
-display(widgets.HBox([diagnose_btn], layout=widgets.Layout(justify_content='center')))
+display(
+    widgets.HBox(
+        [diagnose_btn],
+        layout=widgets.Layout(
+            justify_content='center')))
 display(output_area)
 ```
 
@@ -532,31 +624,67 @@ negations = {
 }
 
 # 추론 함수 (DFS/BFS 기반 경로 체이닝 탐색)
+
+
 def forward_chaining(start, target, path=None, visited=None):
-    if path is None: path = [start]
-    if visited is None: visited = set()
-    if start == target: return path, True
+    if path is None:
+        path = [start]
+    if visited is None:
+        visited = set()
+    if start == target:
+        return path, True
     visited.add(start)
-    
+
     if start in knowledge_rules:
         for parent in knowledge_rules[start]:
-            if (path[0], parent) in negations: continue
+            if (path[0], parent) in negations:
+                continue
             if parent not in visited:
-                new_path, success = forward_chaining(parent, target, path + [parent], visited)
-                if success: return new_path, True
+                new_path, success = forward_chaining(
+                    parent, target, path + [parent], visited)
+                if success:
+                    return new_path, True
     return path, False
+
 
 # UI 요소 생성
 rule_display = widgets.Output()
 infer_output = widgets.Output()
 
-subj_input = widgets.Text(placeholder="예: 소크라테스", description="주어(하위):", layout=widgets.Layout(width='45%'))
-obj_input = widgets.Text(placeholder="예: 인간", description="속성(상위):", layout=widgets.Layout(width='45%'))
-add_rule_btn = widgets.Button(description="규칙 추가", button_style='info', icon='plus', layout=widgets.Layout(width='90px'))
+subj_input = widgets.Text(
+    placeholder="예: 소크라테스",
+    description="주어(하위):",
+    layout=widgets.Layout(
+        width='45%'))
+obj_input = widgets.Text(
+    placeholder="예: 인간",
+    description="속성(상위):",
+    layout=widgets.Layout(
+        width='45%'))
+add_rule_btn = widgets.Button(
+    description="규칙 추가",
+    button_style='info',
+    icon='plus',
+    layout=widgets.Layout(
+        width='90px'))
 
-query_subj = widgets.Text(placeholder="예: 소크라테스", description="주어(A):", layout=widgets.Layout(width='45%'))
-query_obj = widgets.Text(placeholder="예: 죽음", description="은(는) B인가?:", layout=widgets.Layout(width='45%'))
-query_btn = widgets.Button(description="연역 추론 검증", button_style='primary', icon='cogs', layout=widgets.Layout(width='150px'))
+query_subj = widgets.Text(
+    placeholder="예: 소크라테스",
+    description="주어(A):",
+    layout=widgets.Layout(
+        width='45%'))
+query_obj = widgets.Text(
+    placeholder="예: 죽음",
+    description="은(는) B인가?:",
+    layout=widgets.Layout(
+        width='45%'))
+query_btn = widgets.Button(
+    description="연역 추론 검증",
+    button_style='primary',
+    icon='cogs',
+    layout=widgets.Layout(
+        width='150px'))
+
 
 def render_rules():
     with rule_display:
@@ -573,34 +701,39 @@ def render_rules():
         html_str += "</ul></div>"
         display(HTML(html_str))
 
+
 def on_add_rule_click(b):
     s = subj_input.value.strip()
     o = obj_input.value.strip()
     if s and o:
-        if s not in knowledge_rules: knowledge_rules[s] = set()
+        if s not in knowledge_rules:
+            knowledge_rules[s] = set()
         knowledge_rules[s].add(o)
         subj_input.value = ""
         obj_input.value = ""
         render_rules()
 
+
 add_rule_btn.on_click(on_add_rule_click)
+
 
 def on_query_click(b):
     s = query_subj.value.strip()
     o = query_obj.value.strip()
-    
+
     with infer_output:
         infer_output.clear_output(wait=True)
         if not s or not o:
             display(HTML("<div style='color: #ef4444;'>주어와 속성을 입력하세요.</div>"))
             return
-            
+
         display(HTML("<div>🔄 추론 체인 탐색 중...</div>"))
         time.sleep(0.4)
-        
+
         path, success = forward_chaining(s, o)
-        chain_visual = " &rarr; ".join([f"<span style='background-color:#e0f2fe; padding:2px 8px; border-radius:4px; font-weight:bold; color:#0369a1;'>{node}</span>" for node in path])
-        
+        chain_visual = " &rarr; ".join(
+            [f"<span style='background-color:#e0f2fe; padding:2px 8px; border-radius:4px; font-weight:bold; color:#0369a1;'>{node}</span>" for node in path])
+
         if success:
             html_result = f"""
             <div style="font-family: sans-serif; border: 1px solid #bbf7d0; background-color: #f0fdf4; border-radius: 8px; padding: 15px; margin-top: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
@@ -621,7 +754,7 @@ def on_query_click(b):
                 if (s, o) in negations or (step, o) in negations:
                     is_negated = True
                     break
-            
+
             if is_negated:
                 html_result = f"""
                 <div style="font-family: sans-serif; border: 1px solid #fca5a5; background-color: #fef2f2; border-radius: 8px; padding: 15px; margin-top: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
@@ -652,14 +785,23 @@ def on_query_click(b):
                 """
         display(HTML(html_result))
 
+
 query_btn.on_click(on_query_click)
 
 display(HTML("<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🌳 동적 연역 추론 엔진 시뮬레이터 (규칙을 추가하고 추론을 돌려보세요)</h4>"))
 display(rule_display)
 render_rules()
 
-rule_inputs = widgets.HBox([subj_input, obj_input, add_rule_btn], layout=widgets.Layout(align_items='center', margin='10px 0'))
-query_inputs = widgets.HBox([query_subj, query_obj, query_btn], layout=widgets.Layout(align_items='center', margin='10px 0'))
+rule_inputs = widgets.HBox([subj_input,
+                            obj_input,
+                            add_rule_btn],
+                           layout=widgets.Layout(align_items='center',
+                                                 margin='10px 0'))
+query_inputs = widgets.HBox([query_subj,
+                             query_obj,
+                             query_btn],
+                            layout=widgets.Layout(align_items='center',
+                                                  margin='10px 0'))
 
 display(HTML("<strong style='font-size:0.85em; color:#475569;'>➕ 1. 새 논리 규칙 정의 (예: 그리스인 &rarr; 인간):</strong>"))
 display(rule_inputs)
@@ -695,46 +837,77 @@ scores = np.array([15, 32, 45, 58, 75, 88, 98])
 # 분석적 해(OLS)를 통해 선형 회귀 학습 (y = w * x + b)
 x_mean = np.mean(study_hours)
 y_mean = np.mean(scores)
-w = np.sum((study_hours - x_mean) * (scores - y_mean)) / np.sum((study_hours - x_mean) ** 2)
+w = np.sum((study_hours - x_mean) * (scores - y_mean)) / \
+    np.sum((study_hours - x_mean) ** 2)
 b = y_mean - w * x_mean
+
 
 def predict(x):
     pred = w * x + b
-    return min(max(pred, 0), 100) # 점수 범위 [0, 100] 제한
+    return min(max(pred, 0), 100)  # 점수 범위 [0, 100] 제한
 
 # 시각화 함수: matplotlib 차트 생성 후 HTML base64 렌더링
+
+
 def draw_regression_chart(target_x, target_y):
     import matplotlib.pyplot as plt
     import io
     import base64
-    
+
     plt.figure(figsize=(6, 3.5))
-    plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
-    
+    plt.style.use(
+        'seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
+
     # 훈련 데이터 산점도
-    plt.scatter(study_hours, scores, color='#2563eb', s=60, label='Training Data')
-    
+    plt.scatter(
+        study_hours,
+        scores,
+        color='#2563eb',
+        s=60,
+        label='Training Data')
+
     # 회귀선 그리기
     line_x = np.linspace(0, 12, 100)
     line_y = [min(max(w * x + b, 0), 100) for x in line_x]
-    plt.plot(line_x, line_y, color='#ef4444', linewidth=2, label='Linear Regression Line')
-    
+    plt.plot(
+        line_x,
+        line_y,
+        color='#ef4444',
+        linewidth=2,
+        label='Linear Regression Line')
+
     # 예측 목표 포인트
-    plt.scatter([target_x], [target_y], color='#10b981', s=120, zorder=5, label='Your Prediction')
-    plt.annotate(f"({target_x}h, {target_y:.1f}pts)", 
-                 xy=(target_x, target_y), 
-                 xytext=(target_x - 2.5, target_y + 8 if target_y < 80 else target_y - 12),
-                 bbox=dict(boxstyle="round,pad=0.3", fc="#e0f2fe", ec="#0284c7", lw=1),
-                 weight='bold', fontsize=9)
-    
-    plt.title("Study Hours vs Exam Score Regression", fontsize=11, fontweight='bold', pad=10)
+    plt.scatter(
+        [target_x],
+        [target_y],
+        color='#10b981',
+        s=120,
+        zorder=5,
+        label='Your Prediction')
+    plt.annotate(f"({target_x}h, {target_y:.1f}pts)",
+                 xy=(target_x, target_y),
+                 xytext=(
+        target_x -
+        2.5,
+        target_y +
+        8 if target_y < 80 else target_y -
+        12),
+        bbox=dict(
+        boxstyle="round,pad=0.3",
+        fc="#e0f2fe",
+        ec="#0284c7",
+        lw=1),
+        weight='bold', fontsize=9)
+
+    plt.title("Study Hours vs Exam Score Regression",
+              fontsize=11, fontweight='bold', pad=10)
     plt.xlabel("Study Hours (X)", fontsize=9)
     plt.ylabel("Expected Score (Y)", fontsize=9)
     plt.xlim(0, 12)
     plt.ylim(0, 110)
     plt.legend(loc='lower right', fontsize=8)
     plt.tight_layout()
-    
+
     # 이미지를 base64로 인코딩하여 HTML로 전달
     buf = io.BytesIO()
     plt.savefig(buf, format='png', dpi=150)
@@ -742,6 +915,7 @@ def draw_regression_chart(target_x, target_y):
     buf.seek(0)
     img_str = base64.b64encode(buf.read()).decode('utf-8')
     return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 500px;" />'
+
 
 output_area = widgets.Output()
 slider = widgets.FloatSlider(
@@ -755,14 +929,15 @@ slider = widgets.FloatSlider(
     layout=widgets.Layout(width='80%')
 )
 
+
 def update_prediction(change):
     x = change['new']
     y_pred = predict(x)
-    
+
     with output_area:
         output_area.clear_output(wait=True)
         chart_html = draw_regression_chart(x, y_pred)
-        
+
         html_str = f"""
         <div style="font-family: 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 15px; max-width: 600px; margin: 10px 0; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
             <div style="display: flex; gap: 20px; width: 100%; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
@@ -779,6 +954,7 @@ def update_prediction(change):
         </div>
         """
         display(HTML(html_str))
+
 
 slider.observe(update_prediction, names='value')
 
@@ -817,38 +993,46 @@ import base64
 # 비선형 Moons 데이터셋 생성
 X_moons, y_moons = make_moons(n_samples=150, noise=0.25, random_state=42)
 
+
 def draw_decision_boundary(max_depth):
     clf = DecisionTreeClassifier(max_depth=max_depth, random_state=42)
     clf.fit(X_moons, y_moons)
-    
+
     x_min, x_max = X_moons[:, 0].min() - 0.5, X_moons[:, 0].max() + 0.5
     y_min, y_max = X_moons[:, 1].min() - 0.5, X_moons[:, 1].max() + 0.5
     xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02),
                          np.arange(y_min, y_max, 0.02))
-    
+
     Z = clf.predict(np.c_[xx.ravel(), yy.ravel()])
     Z = Z.reshape(xx.shape)
-    
+
     plt.figure(figsize=(6, 4))
     plt.contourf(xx, yy, Z, alpha=0.3, cmap=plt.cm.coolwarm)
-    
+
     scatter_0 = X_moons[y_moons == 0]
     scatter_1 = X_moons[y_moons == 1]
-    plt.scatter(scatter_0[:, 0], scatter_0[:, 1], color='#ef4444', edgecolors='k', label='Class 0', s=40)
-    plt.scatter(scatter_1[:, 0], scatter_1[:, 1], color='#3b82f6', edgecolors='k', label='Class 1', s=40)
-    
-    plt.title(f"Decision Tree Boundary (Max Depth: {max_depth})", fontsize=11, fontweight='bold', pad=10)
+    plt.scatter(scatter_0[:, 0], scatter_0[:, 1],
+                color='#ef4444', edgecolors='k', label='Class 0', s=40)
+    plt.scatter(scatter_1[:, 0], scatter_1[:, 1],
+                color='#3b82f6', edgecolors='k', label='Class 1', s=40)
+
+    plt.title(
+        f"Decision Tree Boundary (Max Depth: {max_depth})",
+        fontsize=11,
+        fontweight='bold',
+        pad=10)
     plt.xlabel("Feature 1", fontsize=9)
     plt.ylabel("Feature 2", fontsize=9)
     plt.legend(loc="upper left", fontsize=8)
     plt.tight_layout()
-    
+
     buf = io.BytesIO()
     plt.savefig(buf, format='png', dpi=150)
     plt.close()
     buf.seek(0)
     img_str = base64.b64encode(buf.read()).decode('utf-8')
     return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />'
+
 
 output_area = widgets.Output()
 depth_slider = widgets.IntSlider(
@@ -862,12 +1046,13 @@ depth_slider = widgets.IntSlider(
     layout=widgets.Layout(width='80%')
 )
 
+
 def update_tree(change):
     depth = change['new']
     with output_area:
         output_area.clear_output(wait=True)
         chart_html = draw_decision_boundary(depth)
-        
+
         overfitting_warning = ""
         if depth >= 7:
             overfitting_warning = """
@@ -881,7 +1066,7 @@ def update_tree(change):
                 ℹ️ <strong>과소적합(Underfitting) 의심:</strong> 깊이가 너무 얕아 데이터의 전반적인 비선형 구조를 충분히 분류하지 못하고 있습니다.
             </div>
             """
-            
+
         html_str = f"""
         <div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
             {chart_html}
@@ -889,6 +1074,7 @@ def update_tree(change):
         </div>
         """
         display(HTML(html_str))
+
 
 depth_slider.observe(update_tree, names='value')
 
@@ -925,34 +1111,44 @@ import base64
 
 X_svm, y_svm = make_moons(n_samples=100, noise=0.2, random_state=42)
 
+
 def draw_svm_boundary(C, gamma):
     clf = SVC(kernel='rbf', C=C, gamma=gamma, random_state=42)
     clf.fit(X_svm, y_svm)
-    
+
     x_min, x_max = X_svm[:, 0].min() - 0.5, X_svm[:, 0].max() + 0.5
     y_min, y_max = X_svm[:, 1].min() - 0.5, X_svm[:, 1].max() + 0.5
     xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02),
                          np.arange(y_min, y_max, 0.02))
-    
+
     Z = clf.decision_function(np.c_[xx.ravel(), yy.ravel()])
     Z = Z.reshape(xx.shape)
-    
+
     plt.figure(figsize=(6, 4))
-    plt.contourf(xx, yy, Z, levels=[-100, 0, 100], alpha=0.3, cmap=plt.cm.coolwarm)
-    plt.contour(xx, yy, Z, colors='k', levels=[-1, 0, 1], alpha=0.8, linestyles=['--', '-', '--'])
-    
-    plt.scatter(X_svm[y_svm == 0][:, 0], X_svm[y_svm == 0][:, 1], color='#ef4444', edgecolors='k', label='Class 0', s=40)
-    plt.scatter(X_svm[y_svm == 1][:, 0], X_svm[y_svm == 1][:, 1], color='#3b82f6', edgecolors='k', label='Class 1', s=40)
-    
+    plt.contourf(xx, yy, Z, levels=[-100, 0, 100],
+                 alpha=0.3, cmap=plt.cm.coolwarm)
+    plt.contour(xx, yy, Z, colors='k',
+                levels=[-1, 0, 1], alpha=0.8, linestyles=['--', '-', '--'])
+
+    plt.scatter(X_svm[y_svm == 0][:, 0], X_svm[y_svm == 0][:, 1],
+                color='#ef4444', edgecolors='k', label='Class 0', s=40)
+    plt.scatter(X_svm[y_svm == 1][:, 0], X_svm[y_svm == 1][:, 1],
+                color='#3b82f6', edgecolors='k', label='Class 1', s=40)
+
     sv = clf.support_vectors_
-    plt.scatter(sv[:, 0], sv[:, 1], s=100, facecolors='none', edgecolors='#10b981', linewidths=1.5, label='Support Vectors')
-    
-    plt.title(f"SVM Decision Boundary (C: {C}, Gamma: {gamma})", fontsize=11, fontweight='bold', pad=10)
+    plt.scatter(sv[:, 0], sv[:, 1], s=100, facecolors='none',
+                edgecolors='#10b981', linewidths=1.5, label='Support Vectors')
+
+    plt.title(
+        f"SVM Decision Boundary (C: {C}, Gamma: {gamma})",
+        fontsize=11,
+        fontweight='bold',
+        pad=10)
     plt.xlabel("Feature 1", fontsize=9)
     plt.ylabel("Feature 2", fontsize=9)
     plt.legend(loc="upper left", fontsize=8)
     plt.tight_layout()
-    
+
     buf = io.BytesIO()
     plt.savefig(buf, format='png', dpi=150)
     plt.close()
@@ -960,9 +1156,27 @@ def draw_svm_boundary(C, gamma):
     img_str = base64.b64encode(buf.read()).decode('utf-8')
     return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />'
 
+
 output_area = widgets.Output()
-c_slider = widgets.FloatLogSlider(value=1.0, base=10, min=-2, max=3, step=1, description='C (규제강도):', layout=widgets.Layout(width='45%'))
-gamma_slider = widgets.FloatLogSlider(value=1.0, base=10, min=-2, max=2, step=0.5, description='Gamma (커널범위):', layout=widgets.Layout(width='45%'))
+c_slider = widgets.FloatLogSlider(
+    value=1.0,
+    base=10,
+    min=-2,
+    max=3,
+    step=1,
+    description='C (규제강도):',
+    layout=widgets.Layout(
+        width='45%'))
+gamma_slider = widgets.FloatLogSlider(
+    value=1.0,
+    base=10,
+    min=-2,
+    max=2,
+    step=0.5,
+    description='Gamma (커널범위):',
+    layout=widgets.Layout(
+        width='45%'))
+
 
 def update_svm(change):
     C = c_slider.value
@@ -970,7 +1184,7 @@ def update_svm(change):
     with output_area:
         output_area.clear_output(wait=True)
         chart_html = draw_svm_boundary(C, gamma)
-        
+
         info_msg = ""
         if C >= 100:
             info_msg = """
@@ -984,7 +1198,7 @@ def update_svm(change):
                 ℹ️ <strong>C 값 매우 작음:</strong> 오차를 너그럽게 허용하는 소프트 마진(Soft Margin)으로, 결정 경계가 단순해지고 더 많은 마진 위반 데이터가 허용됩니다.
             </div>
             """
-            
+
         html_str = f"""
         <div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
             {chart_html}
@@ -992,6 +1206,7 @@ def update_svm(change):
         </div>
         """
         display(HTML(html_str))
+
 
 c_slider.observe(update_svm, names='value')
 gamma_slider.observe(update_svm, names='value')
@@ -1027,13 +1242,15 @@ import io
 import base64
 
 # 클러스터용 데이터셋 고정 생성
-X_cluster, _ = make_blobs(n_samples=150, centers=3, cluster_std=0.8, random_state=101)
+X_cluster, _ = make_blobs(n_samples=150, centers=3,
+                          cluster_std=0.8, random_state=101)
 
 # 상태 저장용 글로벌 변수
 centroids = None
 labels = None
 k_val = 3
 step_count = 0
+
 
 def init_kmeans(k):
     global centroids, labels, k_val, step_count
@@ -1044,32 +1261,43 @@ def init_kmeans(k):
     centroids = X_cluster[idx]
     labels = np.zeros(len(X_cluster), dtype=int)
 
+
 def step_kmeans():
     global centroids, labels, step_count
     new_labels = pairwise_distances_argmin(X_cluster, centroids)
-    new_centroids = np.array([X_cluster[new_labels == i].mean(axis=0) if np.sum(new_labels == i) > 0 else centroids[i] for i in range(k_val)])
-    is_converged = np.allclose(centroids, new_centroids) and np.array_equal(labels, new_labels)
+    new_centroids = np.array([X_cluster[new_labels == i].mean(axis=0) if np.sum(
+        new_labels == i) > 0 else centroids[i] for i in range(k_val)])
+    is_converged = np.allclose(
+        centroids, new_centroids) and np.array_equal(
+        labels, new_labels)
     centroids = new_centroids
     labels = new_labels
     step_count += 1
     return is_converged
 
+
 def draw_kmeans():
     plt.figure(figsize=(6, 4))
     colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6']
-    
+
     for i in range(k_val):
         points = X_cluster[labels == i]
         if len(points) > 0:
-            plt.scatter(points[:, 0], points[:, 1], color=colors[i % len(colors)], edgecolors='k', alpha=0.6, s=30, label=f"Cluster {i+1}")
-        plt.scatter(centroids[i, 0], centroids[i, 1], color=colors[i % len(colors)], marker='X', s=200, edgecolors='k', linewidths=2, zorder=10)
-        
-    plt.title(f"K-Means Clustering (K: {k_val}, Step: {step_count})", fontsize=11, fontweight='bold', pad=10)
+            plt.scatter(points[:, 0], points[:, 1], color=colors[i % len(
+                colors)], edgecolors='k', alpha=0.6, s=30, label=f"Cluster {i+1}")
+        plt.scatter(centroids[i, 0], centroids[i, 1], color=colors[i % len(
+            colors)], marker='X', s=200, edgecolors='k', linewidths=2, zorder=10)
+
+    plt.title(
+        f"K-Means Clustering (K: {k_val}, Step: {step_count})",
+        fontsize=11,
+        fontweight='bold',
+        pad=10)
     plt.xlabel("Feature 1", fontsize=9)
     plt.ylabel("Feature 2", fontsize=9)
     plt.legend(loc="upper right", fontsize=8)
     plt.tight_layout()
-    
+
     buf = io.BytesIO()
     plt.savefig(buf, format='png', dpi=150)
     plt.close()
@@ -1077,34 +1305,59 @@ def draw_kmeans():
     img_str = base64.b64encode(buf.read()).decode('utf-8')
     return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />'
 
+
 output_area = widgets.Output()
-k_slider = widgets.IntSlider(value=3, min=2, max=5, step=1, description='K (군집 수):', layout=widgets.Layout(width='50%'))
-next_btn = widgets.Button(description="다음 수렴 단계 진행", button_style='info', icon='forward', layout=widgets.Layout(width='180px'))
-reset_btn = widgets.Button(description="중심점 리셋", button_style='warning', icon='refresh', layout=widgets.Layout(width='120px'))
+k_slider = widgets.IntSlider(
+    value=3,
+    min=2,
+    max=5,
+    step=1,
+    description='K (군집 수):',
+    layout=widgets.Layout(
+        width='50%'))
+next_btn = widgets.Button(
+    description="다음 수렴 단계 진행",
+    button_style='info',
+    icon='forward',
+    layout=widgets.Layout(
+        width='180px'))
+reset_btn = widgets.Button(
+    description="중심점 리셋",
+    button_style='warning',
+    icon='refresh',
+    layout=widgets.Layout(
+        width='120px'))
+
 
 def on_k_change(change):
     init_kmeans(change['new'])
     update_display(False)
 
+
 k_slider.observe(on_k_change, names='value')
+
 
 def on_next_click(b):
     converged = step_kmeans()
     update_display(converged)
 
+
 next_btn.on_click(on_next_click)
+
 
 def on_reset_click(b):
     init_kmeans(k_slider.value)
     update_display(False)
 
+
 reset_btn.on_click(on_reset_click)
+
 
 def update_display(converged):
     with output_area:
         output_area.clear_output(wait=True)
         chart_html = draw_kmeans()
-        
+
         status_msg = ""
         if converged:
             status_msg = """
@@ -1118,7 +1371,7 @@ def update_display(converged):
                 중심점과 할당이 움직이고 있습니다. [다음 수렴 단계 진행]을 계속 눌러보세요.
             </div>
             """
-            
+
         html_str = f"""
         <div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 5px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
             {chart_html}
@@ -1127,10 +1380,12 @@ def update_display(converged):
         """
         display(HTML(html_str))
 
+
 init_kmeans(k_slider.value)
 
 display(HTML("<h4 style='color: #1e3a8a;'>🧩 K-평균 군집화 자율 학습 (K 값을 정하고 단계별 수렴을 진행하세요)</h4>"))
-display(widgets.HBox([k_slider, next_btn, reset_btn], layout=widgets.Layout(align_items='center', gap='10px')))
+display(widgets.HBox([k_slider, next_btn, reset_btn],
+        layout=widgets.Layout(align_items='center', gap='10px')))
 display(output_area)
 update_display(False)
 ```
@@ -1153,29 +1408,30 @@ import matplotlib.pyplot as plt
 import ipywidgets as widgets
 from IPython.display import display, HTML
 
+
 def draw_neuron_chart(x1, x2, w1, w2, bias, activation_name):
     # 가중합 계산
     net_input = x1 * w1 + x2 * w2 + bias
-    
+
     # 활성화 함수 값 계산
     if activation_name == 'Sigmoid':
         act_val = 1 / (1 + np.exp(-net_input))
-        act_func = lambda z: 1 / (1 + np.exp(-z))
+        def act_func(z): return 1 / (1 + np.exp(-z))
     elif activation_name == 'ReLU':
         act_val = max(0.0, net_input)
-        act_func = lambda z: np.maximum(0, z)
-    else: # Tanh
+        def act_func(z): return np.maximum(0, z)
+    else:  # Tanh
         act_val = np.tanh(net_input)
-        act_func = lambda z: np.tanh(z)
-        
+        def act_func(z): return np.tanh(z)
+
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     fig.patch.set_facecolor('#0f172a')
-    
+
     # 1. 뉴런 네트워크 다이어그램 (좌측)
     ax_net = axes[0]
     ax_net.set_facecolor('#1e293b')
     ax_net.axis('off')
-    
+
     # 노드 좌표 정의
     nodes = {
         'x1': (0.1, 0.7),
@@ -1183,75 +1439,266 @@ def draw_neuron_chart(x1, x2, w1, w2, bias, activation_name):
         'neuron': (0.5, 0.5),
         'out': (0.9, 0.5)
     }
-    
+
     # 노드 그리기
     # 입력 노드
-    ax_net.scatter([nodes['x1'][0], nodes['x2'][0]], [nodes['x1'][1], nodes['x2'][1]], color='#38bdf8', s=800, edgecolor='white', linewidth=2, zorder=5)
-    ax_net.text(nodes['x1'][0], nodes['x1'][1], f"x1\n{x1:.1f}", ha='center', va='center', color='white', fontweight='bold', fontsize=10)
-    ax_net.text(nodes['x2'][0], nodes['x2'][1], f"x2\n{x2:.1f}", ha='center', va='center', color='white', fontweight='bold', fontsize=10)
-    
+    ax_net.scatter([nodes['x1'][0],
+                    nodes['x2'][0]],
+                   [nodes['x1'][1],
+                    nodes['x2'][1]],
+                   color='#38bdf8',
+                   s=800,
+                   edgecolor='white',
+                   linewidth=2,
+                   zorder=5)
+    ax_net.text(
+        nodes['x1'][0],
+        nodes['x1'][1],
+        f"x1\n{
+            x1:.1f}",
+        ha='center',
+        va='center',
+        color='white',
+        fontweight='bold',
+        fontsize=10)
+    ax_net.text(
+        nodes['x2'][0],
+        nodes['x2'][1],
+        f"x2\n{
+            x2:.1f}",
+        ha='center',
+        va='center',
+        color='white',
+        fontweight='bold',
+        fontsize=10)
+
     # 가중치 결합선 그리기
     # w1 결합선 (두께는 가중치 절대값에 비례, 양수 파랑, 음수 빨강)
     color_w1 = '#60a5fa' if w1 >= 0 else '#f87171'
     width_w1 = max(1.0, abs(w1) * 3)
-    ax_net.annotate('', xy=nodes['neuron'], xytext=nodes['x1'], arrowprops=dict(arrowstyle="->", color=color_w1, lw=width_w1, shrinkA=15, shrinkB=25))
-    ax_net.text(0.28, 0.63, f"w1: {w1:.1f}", color=color_w1, fontweight='bold', fontsize=9, bbox=dict(facecolor='#0f172a', alpha=0.6, edgecolor='none'))
-    
+    ax_net.annotate(
+        '',
+        xy=nodes['neuron'],
+        xytext=nodes['x1'],
+        arrowprops=dict(
+            arrowstyle="->",
+            color=color_w1,
+            lw=width_w1,
+            shrinkA=15,
+            shrinkB=25))
+    ax_net.text(
+        0.28,
+        0.63,
+        f"w1: {
+            w1:.1f}",
+        color=color_w1,
+        fontweight='bold',
+        fontsize=9,
+        bbox=dict(
+            facecolor='#0f172a',
+            alpha=0.6,
+            edgecolor='none'))
+
     # w2 결합선
     color_w2 = '#60a5fa' if w2 >= 0 else '#f87171'
     width_w2 = max(1.0, abs(w2) * 3)
-    ax_net.annotate('', xy=nodes['neuron'], xytext=nodes['x2'], arrowprops=dict(arrowstyle="->", color=color_w2, lw=width_w2, shrinkA=15, shrinkB=25))
-    ax_net.text(0.28, 0.37, f"w2: {w2:.1f}", color=color_w2, fontweight='bold', fontsize=9, bbox=dict(facecolor='#0f172a', alpha=0.6, edgecolor='none'))
-    
+    ax_net.annotate(
+        '',
+        xy=nodes['neuron'],
+        xytext=nodes['x2'],
+        arrowprops=dict(
+            arrowstyle="->",
+            color=color_w2,
+            lw=width_w2,
+            shrinkA=15,
+            shrinkB=25))
+    ax_net.text(
+        0.28,
+        0.37,
+        f"w2: {
+            w2:.1f}",
+        color=color_w2,
+        fontweight='bold',
+        fontsize=9,
+        bbox=dict(
+            facecolor='#0f172a',
+            alpha=0.6,
+            edgecolor='none'))
+
     # 뉴런 연산 노드
     neuron_color = '#a855f7' if act_val > 0 else '#64748b'
-    ax_net.scatter(nodes['neuron'][0], nodes['neuron'][1], color=neuron_color, s=1500, edgecolor='white', linewidth=2.5, zorder=5)
-    ax_net.text(nodes['neuron'][0], nodes['neuron'][1], f"Neuron\nz:{net_input:.2f}\nb:{bias:.1f}", ha='center', va='center', color='white', fontweight='bold', fontsize=9)
-    
+    ax_net.scatter(
+        nodes['neuron'][0],
+        nodes['neuron'][1],
+        color=neuron_color,
+        s=1500,
+        edgecolor='white',
+        linewidth=2.5,
+        zorder=5)
+    ax_net.text(
+        nodes['neuron'][0],
+        nodes['neuron'][1],
+        f"Neuron\nz:{
+            net_input:.2f}\nb:{
+            bias:.1f}",
+        ha='center',
+        va='center',
+        color='white',
+        fontweight='bold',
+        fontsize=9)
+
     # 출력선 그리기
-    ax_net.annotate('', xy=nodes['out'], xytext=nodes['neuron'], arrowprops=dict(arrowstyle="->", color='#c084fc', lw=3, shrinkA=35, shrinkB=15))
-    
+    ax_net.annotate(
+        '',
+        xy=nodes['out'],
+        xytext=nodes['neuron'],
+        arrowprops=dict(
+            arrowstyle="->",
+            color='#c084fc',
+            lw=3,
+            shrinkA=35,
+            shrinkB=15))
+
     # 출력 노드
-    ax_net.scatter(nodes['out'][0], nodes['out'][1], color='#10b981', s=800, edgecolor='white', linewidth=2, zorder=5)
-    ax_net.text(nodes['out'][0], nodes['out'][1], f"Out\na:{act_val:.2f}", ha='center', va='center', color='white', fontweight='bold', fontsize=9)
-    
-    ax_net.set_title("Neuron Connection & Computation Graph", color='white', fontsize=12, fontweight='bold', pad=10)
-    
+    ax_net.scatter(
+        nodes['out'][0],
+        nodes['out'][1],
+        color='#10b981',
+        s=800,
+        edgecolor='white',
+        linewidth=2,
+        zorder=5)
+    ax_net.text(
+        nodes['out'][0],
+        nodes['out'][1],
+        f"Out\na:{
+            act_val:.2f}",
+        ha='center',
+        va='center',
+        color='white',
+        fontweight='bold',
+        fontsize=9)
+
+    ax_net.set_title(
+        "Neuron Connection & Computation Graph",
+        color='white',
+        fontsize=12,
+        fontweight='bold',
+        pad=10)
+
     # 2. 활성화 함수 그래프 (우측)
     ax_act = axes[1]
     ax_act.set_facecolor('#1e293b')
-    
+
     # 함수 스냅샷
     z_range = np.linspace(-6, 6, 200)
-    ax_act.plot(z_range, act_func(z_range), color='#38bdf8', lw=2.5, label=f"{activation_name} Function")
+    ax_act.plot(z_range, act_func(z_range), color='#38bdf8',
+                lw=2.5, label=f"{activation_name} Function")
     ax_act.axvline(0, color='white', alpha=0.3, ls='--')
     ax_act.axhline(0, color='white', alpha=0.3, ls='--')
-    
+
     # 현재 포인트 표시
-    ax_act.scatter(net_input, act_val, color='#f43f5e', s=120, edgecolor='white', linewidth=1.5, zorder=10, label=f'Current Input (z={net_input:.2f})')
-    ax_act.set_title(f"Activation Curve: {activation_name}", color='white', fontsize=12, fontweight='bold', pad=10)
+    ax_act.scatter(
+        net_input,
+        act_val,
+        color='#f43f5e',
+        s=120,
+        edgecolor='white',
+        linewidth=1.5,
+        zorder=10,
+        label=f'Current Input (z={
+            net_input:.2f})')
+    ax_act.set_title(
+        f"Activation Curve: {activation_name}",
+        color='white',
+        fontsize=12,
+        fontweight='bold',
+        pad=10)
     ax_act.set_xlabel("Net Input (z)", color='white')
     ax_act.set_ylabel("Activation Output (a)", color='white')
     ax_act.set_xlim(-6, 6)
-    ax_act.set_ylim(-1.2 if activation_name == 'Tanh' else -0.2, 1.2 if activation_name == 'ReLU' else 1.2)
+    ax_act.set_ylim(-1.2 if activation_name == 'Tanh' else -
+                    0.2, 1.2 if activation_name == 'ReLU' else 1.2)
     ax_act.tick_params(colors='white')
     ax_act.grid(True, color='#ffffff', alpha=0.08)
-    ax_act.legend(loc='upper left', facecolor='#0f172a', edgecolor='none', labelcolor='white')
-    
+    ax_act.legend(
+        loc='upper left',
+        facecolor='#0f172a',
+        edgecolor='none',
+        labelcolor='white')
+
     plt.tight_layout()
     plt.show()
 
+
 # 슬라이더 컴포넌트 선언
-x1_sld = widgets.FloatSlider(value=0.5, min=-1.0, max=1.0, step=0.1, description='Input x1:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
-x2_sld = widgets.FloatSlider(value=0.8, min=-1.0, max=1.0, step=0.1, description='Input x2:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
-w1_sld = widgets.FloatSlider(value=0.4, min=-2.0, max=2.0, step=0.2, description='Weight w1:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
-w2_sld = widgets.FloatSlider(value=-0.2, min=-2.0, max=2.0, step=0.2, description='Weight w2:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
-bias_sld = widgets.FloatSlider(value=-0.1, min=-2.0, max=2.0, step=0.1, description='Bias b:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
-act_sel = widgets.Dropdown(options=['Sigmoid', 'ReLU', 'Tanh'], value='Sigmoid', description='Activation:', style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
+x1_sld = widgets.FloatSlider(
+    value=0.5,
+    min=-1.0,
+    max=1.0,
+    step=0.1,
+    description='Input x1:',
+    style={
+        'description_width': 'initial'},
+    layout=widgets.Layout(
+        width='30%'))
+x2_sld = widgets.FloatSlider(
+    value=0.8,
+    min=-1.0,
+    max=1.0,
+    step=0.1,
+    description='Input x2:',
+    style={
+        'description_width': 'initial'},
+    layout=widgets.Layout(
+        width='30%'))
+w1_sld = widgets.FloatSlider(
+    value=0.4,
+    min=-2.0,
+    max=2.0,
+    step=0.2,
+    description='Weight w1:',
+    style={
+        'description_width': 'initial'},
+    layout=widgets.Layout(
+        width='30%'))
+w2_sld = widgets.FloatSlider(
+    value=-0.2,
+    min=-2.0,
+    max=2.0,
+    step=0.2,
+    description='Weight w2:',
+    style={
+        'description_width': 'initial'},
+    layout=widgets.Layout(
+        width='30%'))
+bias_sld = widgets.FloatSlider(
+    value=-0.1,
+    min=-2.0,
+    max=2.0,
+    step=0.1,
+    description='Bias b:',
+    style={
+        'description_width': 'initial'},
+    layout=widgets.Layout(
+        width='30%'))
+act_sel = widgets.Dropdown(
+    options=[
+        'Sigmoid',
+        'ReLU',
+        'Tanh'],
+    value='Sigmoid',
+    description='Activation:',
+    style={
+        'description_width': 'initial'},
+    layout=widgets.Layout(
+        width='30%'))
 
 ui_ann = widgets.VBox([
-    widgets.HBox([x1_sld, x2_sld, act_sel], layout=widgets.Layout(justify_content='space-between')),
-    widgets.HBox([w1_sld, w2_sld, bias_sld], layout=widgets.Layout(justify_content='space-between'))
+    widgets.HBox([x1_sld, x2_sld, act_sel], layout=widgets.Layout(
+        justify_content='space-between')),
+    widgets.HBox([w1_sld, w2_sld, bias_sld], layout=widgets.Layout(
+        justify_content='space-between'))
 ], layout=widgets.Layout(border='1px solid #475569', border_radius='8px', padding='10px', background='#1e293b'))
 
 out_ann = widgets.interactive_output(draw_neuron_chart, {
@@ -1280,10 +1727,10 @@ from IPython.display import display, HTML
 
 # 4개 논리 게이트 입력 정보 사전 정의
 gate_data = {
-    'AND': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([0, 0, 0, 1])},
-    'OR': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([0, 1, 1, 1])},
-    'NAND': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([1, 1, 1, 0])},
-    'XOR': {'X': np.array([[0,0], [0,1], [1,0], [1,1]]), 'y': np.array([0, 1, 1, 0])}
+    'AND': {'X': np.array([[0, 0], [0, 1], [1, 0], [1, 1]]), 'y': np.array([0, 0, 0, 1])},
+    'OR': {'X': np.array([[0, 0], [0, 1], [1, 0], [1, 1]]), 'y': np.array([0, 1, 1, 1])},
+    'NAND': {'X': np.array([[0, 0], [0, 1], [1, 0], [1, 1]]), 'y': np.array([1, 1, 1, 0])},
+    'XOR': {'X': np.array([[0, 0], [0, 1], [1, 0], [1, 1]]), 'y': np.array([0, 1, 1, 0])}
 }
 
 # 퍼셉트론 상태 가중치 초기화
@@ -1292,72 +1739,96 @@ b = np.random.uniform(-0.5, 0.5)
 current_gate = 'AND'
 epoch_count = 0
 
+
 def step_perceptron_training(X, y, lr=0.1):
     global W, b, epoch_count
     error_occurred = False
-    
+
     # 4개 샘플에 대해 순차 업데이트
     for idx in range(len(X)):
         x = X[idx]
         target = y[idx]
-        
+
         # 순방향 계산 (계단 활성화)
         net = np.dot(x, W) + b
         pred = 1 if net >= 0 else 0
-        
+
         # 오차 업데이트 규칙
         error = target - pred
         if error != 0:
             W = W + lr * error * x
             b = b + lr * error
             error_occurred = True
-            
+
     epoch_count += 1
     return not error_occurred
+
 
 def draw_perceptron_boundary(gate_name):
     X = gate_data[gate_name]['X']
     y = gate_data[gate_name]['y']
-    
+
     fig, ax = plt.subplots(figsize=(7, 5))
     fig.patch.set_facecolor('#0f172a')
     ax.set_facecolor('#1e293b')
-    
+
     # 데이터 포인트 플로팅
     colors = ['#ef4444' if label == 0 else '#3b82f6' for label in y]
-    ax.scatter(X[:, 0], X[:, 1], c=colors, s=250, edgecolor='white', linewidth=2.5, zorder=5)
-    
+    ax.scatter(X[:, 0], X[:, 1], c=colors, s=250,
+               edgecolor='white', linewidth=2.5, zorder=5)
+
     # 라벨 표기
     for i, x in enumerate(X):
-        ax.text(x[0], x[1] + 0.08, f"Val: {y[i]}", color='white', ha='center', fontweight='bold', fontsize=9)
-        
+        ax.text(
+            x[0],
+            x[1] + 0.08,
+            f"Val: {
+                y[i]}",
+            color='white',
+            ha='center',
+            fontweight='bold',
+            fontsize=9)
+
     # 결정 경계선 그리기 (w1*x1 + w2*x2 + b = 0 => x2 = -(w1*x1 + b) / w2)
     x_range = np.linspace(-0.5, 1.5, 100)
-    
+
     if abs(W[1]) > 1e-5:
         y_boundary = -(W[0] * x_range + b) / W[1]
-        ax.plot(x_range, y_boundary, color='#f59e0b', lw=3, label=f'Decision Boundary: {W[0]:.2f}x1 + {W[1]:.2f}x2 + {b:.2f} = 0')
+        ax.plot(x_range, y_boundary, color='#f59e0b', lw=3,
+                label=f'Decision Boundary: {W[0]:.2f}x1 + {W[1]:.2f}x2 + {b:.2f} = 0')
     else:
         # w2가 0인 수직선 처리
         x_val = -b / W[0] if abs(W[0]) > 1e-5 else 0
         ax.axvline(x_val, color='#f59e0b', lw=3, label='Vertical Boundary')
-        
+
     ax.set_xlim(-0.4, 1.4)
     ax.set_ylim(-0.4, 1.4)
-    ax.set_title(f"Perceptron boundary for '{gate_name}' (Epoch: {epoch_count})", color='white', fontsize=13, fontweight='bold', pad=10)
+    ax.set_title(
+        f"Perceptron boundary for '{gate_name}' (Epoch: {epoch_count})",
+        color='white',
+        fontsize=13,
+        fontweight='bold',
+        pad=10)
     ax.tick_params(colors='white')
     ax.grid(True, color='#ffffff', alpha=0.08)
-    ax.legend(loc='upper right', facecolor='#0f172a', edgecolor='none', labelcolor='white')
-    
+    ax.legend(
+        loc='upper right',
+        facecolor='#0f172a',
+        edgecolor='none',
+        labelcolor='white')
+
     plt.tight_layout()
     plt.show()
 
+
 out_perc = widgets.Output()
+
 
 def update_perc_dashboard():
     with out_perc:
         out_perc.clear_output(wait=True)
         draw_perceptron_boundary(current_gate)
+
 
 def on_gate_change(change):
     global W, b, current_gate, epoch_count
@@ -1368,11 +1839,12 @@ def on_gate_change(change):
     b = np.random.uniform(-0.5, 0.5)
     update_perc_dashboard()
 
+
 def on_perc_step_click(b_btn):
     X = gate_data[current_gate]['X']
     y = gate_data[current_gate]['y']
     converged = step_perceptron_training(X, y)
-    
+
     with info_area_perc:
         info_area_perc.clear_output(wait=True)
         if converged:
@@ -1382,8 +1854,9 @@ def on_perc_step_click(b_btn):
             if current_gate == 'XOR' and epoch_count >= 15:
                 msg += "<div style='background-color:#fee2e2; border-left:4px solid #ef4444; padding:8px; color:#991b1b; font-size:12px; margin-top:5px; font-weight:bold;'>⚠️ XOR은 선형 분리 불가능(Linear Non-separable)하여 무한히 회전 수렴에 실패합니다.</div>"
         display(HTML(msg))
-        
+
     update_perc_dashboard()
+
 
 def on_perc_reset_click(b_btn):
     global W, b, epoch_count
@@ -1393,10 +1866,30 @@ def on_perc_reset_click(b_btn):
     info_area_perc.clear_output()
     update_perc_dashboard()
 
+
 # 위젯 선언
-sel_gate = widgets.Dropdown(options=['AND', 'OR', 'NAND', 'XOR'], value='AND', description='Gate:', layout=widgets.Layout(width='30%'))
-btn_perc_step = widgets.Button(description="Train 1 Epoch", button_style='success', icon='play', layout=widgets.Layout(width='32%'))
-btn_perc_reset = widgets.Button(description="Reset Line", button_style='danger', icon='refresh', layout=widgets.Layout(width='32%'))
+sel_gate = widgets.Dropdown(
+    options=[
+        'AND',
+        'OR',
+        'NAND',
+        'XOR'],
+    value='AND',
+    description='Gate:',
+    layout=widgets.Layout(
+        width='30%'))
+btn_perc_step = widgets.Button(
+    description="Train 1 Epoch",
+    button_style='success',
+    icon='play',
+    layout=widgets.Layout(
+        width='32%'))
+btn_perc_reset = widgets.Button(
+    description="Reset Line",
+    button_style='danger',
+    icon='refresh',
+    layout=widgets.Layout(
+        width='32%'))
 
 btn_perc_step.on_click(on_perc_step_click)
 btn_perc_reset.on_click(on_perc_reset_click)
@@ -1405,7 +1898,8 @@ sel_gate.observe(on_gate_change, names='value')
 info_area_perc = widgets.Output()
 
 ui_perc = widgets.VBox([
-    widgets.HBox([sel_gate, btn_perc_step, btn_perc_reset], layout=widgets.Layout(justify_content='space-between')),
+    widgets.HBox([sel_gate, btn_perc_step, btn_perc_reset],
+                 layout=widgets.Layout(justify_content='space-between')),
     info_area_perc
 ], layout=widgets.Layout(border='1px solid #475569', border_radius='8px', padding='10px', background='#1e293b'))
 
@@ -1434,8 +1928,10 @@ import ipywidgets as widgets
 from IPython.display import display, HTML
 
 # XOR 데이터 정의
-X_mlp = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]], dtype=torch.float32)
+X_mlp = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0],
+                     [1.0, 1.0]], dtype=torch.float32)
 y_mlp = torch.tensor([[0.0], [1.0], [1.0], [0.0]], dtype=torch.float32)
+
 
 class VisMLP(nn.Module):
     def __init__(self):
@@ -1449,10 +1945,12 @@ class VisMLP(nn.Module):
     def forward(self, x):
         return self.sigmoid(self.fc2(self.tanh(self.fc1(x))))
 
+
 model_mlp = VisMLP()
 optimizer_mlp = optim.Adam(model_mlp.parameters(), lr=0.08)
 criterion_mlp = nn.BCELoss()
 epoch_mlp_total = 0
+
 
 def train_mlp_epochs(epochs=50):
     global epoch_mlp_total
@@ -1465,54 +1963,76 @@ def train_mlp_epochs(epochs=50):
         optimizer_mlp.step()
     epoch_mlp_total += epochs
 
+
 def draw_mlp_decision_boundary():
     model_mlp.eval()
     fig, ax = plt.subplots(figsize=(7, 5))
     fig.patch.set_facecolor('#0f172a')
     ax.set_facecolor('#1e293b')
-    
+
     # 그리드 평면에 대해 모델 예측 렌더링
-    xx, yy = np.meshgrid(np.linspace(-0.5, 1.5, 100), np.linspace(-0.5, 1.5, 100))
-    grid_inputs = torch.tensor(np.c_[xx.ravel(), yy.ravel()], dtype=torch.float32)
-    
+    xx, yy = np.meshgrid(np.linspace(-0.5, 1.5, 100),
+                         np.linspace(-0.5, 1.5, 100))
+    grid_inputs = torch.tensor(
+        np.c_[
+            xx.ravel(),
+            yy.ravel()],
+        dtype=torch.float32)
+
     with torch.no_grad():
         preds = model_mlp(grid_inputs).numpy().reshape(xx.shape)
-        
+
     # 확률 경계면 채우기
     contour = ax.contourf(xx, yy, preds, levels=20, cmap='Spectral', alpha=0.7)
     cbar = fig.colorbar(contour, ax=ax)
     cbar.ax.yaxis.set_tick_params(color='white')
     cbar.ax.set_ylabel('Model Probability output', color='white', labelpad=5)
     plt.setp(plt.getp(cbar.ax.axes, 'yticklabels'), color='white')
-    
+
     # 4개 데이터 원본 오버레이
     X_np = X_mlp.numpy()
     y_np = y_mlp.numpy().flatten()
     colors = ['#ff2a2a' if l == 0 else '#2a82ff' for l in y_np]
-    
-    ax.scatter(X_np[:, 0], X_np[:, 1], c=colors, s=200, edgecolor='white', linewidth=2.5, zorder=10)
+
+    ax.scatter(X_np[:, 0], X_np[:, 1], c=colors, s=200,
+               edgecolor='white', linewidth=2.5, zorder=10)
     for i, x in enumerate(X_np):
-        ax.text(x[0], x[1] + 0.08, f"Label: {int(y_np[i])}", color='white', ha='center', fontweight='bold', fontsize=9)
-        
+        ax.text(x[0],
+                x[1] + 0.08,
+                f"Label: {int(y_np[i])}",
+                color='white',
+                ha='center',
+                fontweight='bold',
+                fontsize=9)
+
     ax.set_xlim(-0.4, 1.4)
     ax.set_ylim(-0.4, 1.4)
-    ax.set_title(f"MLP XOR Decision Space (Total Epochs: {epoch_mlp_total})", color='white', fontsize=13, fontweight='bold', pad=10)
+    ax.set_title(
+        f"MLP XOR Decision Space (Total Epochs: {epoch_mlp_total})",
+        color='white',
+        fontsize=13,
+        fontweight='bold',
+        pad=10)
     ax.tick_params(colors='white')
     ax.grid(True, color='#ffffff', alpha=0.05)
-    
+
     plt.tight_layout()
     plt.show()
 
+
 out_mlp = widgets.Output()
+
 
 def update_mlp_view():
     with out_mlp:
         out_mlp.clear_output(wait=True)
         draw_mlp_decision_boundary()
 
+
 def on_mlp_train_click(b_btn):
     train_mlp_epochs(100)
     update_mlp_view()
+
 
 def on_mlp_reset_click(b_btn):
     global model_mlp, optimizer_mlp, epoch_mlp_total
@@ -1521,14 +2041,26 @@ def on_mlp_reset_click(b_btn):
     epoch_mlp_total = 0
     update_mlp_view()
 
+
 # 위젯 조립
-btn_mlp_train = widgets.Button(description="Train 100 Epochs", button_style='success', icon='play', layout=widgets.Layout(width='45%'))
-btn_mlp_reset = widgets.Button(description="Reset Weights", button_style='danger', icon='refresh', layout=widgets.Layout(width='45%'))
+btn_mlp_train = widgets.Button(
+    description="Train 100 Epochs",
+    button_style='success',
+    icon='play',
+    layout=widgets.Layout(
+        width='45%'))
+btn_mlp_reset = widgets.Button(
+    description="Reset Weights",
+    button_style='danger',
+    icon='refresh',
+    layout=widgets.Layout(
+        width='45%'))
 
 btn_mlp_train.on_click(on_mlp_train_click)
 btn_mlp_reset.on_click(on_mlp_reset_click)
 
-ui_mlp = widgets.HBox([btn_mlp_train, btn_mlp_reset], layout=widgets.Layout(justify_content='space-around'))
+ui_mlp = widgets.HBox([btn_mlp_train, btn_mlp_reset],
+                      layout=widgets.Layout(justify_content='space-around'))
 
 display(ui_mlp, out_mlp)
 update_mlp_view()
@@ -1568,8 +2100,8 @@ filter_types = {
     'Average Blur (평활화)': np.ones((3, 3)) / 9.0,
     'Sobel Horizontal (가로 에지)': np.array([
         [-1, -2, -1],
-        [ 0,  0,  0],
-        [ 1,  2,  1]
+        [0,  0,  0],
+        [1,  2,  1]
     ]),
     'Sobel Vertical (세로 에지)': np.array([
         [-1,  0,  1],
@@ -1577,11 +2109,12 @@ filter_types = {
         [-1,  0,  1]
     ]),
     'Laplacian (에지 엠보싱)': np.array([
-        [ 0, -1,  0],
+        [0, -1,  0],
         [-1,  4, -1],
-        [ 0, -1,  0]
+        [0, -1,  0]
     ])
 }
+
 
 def apply_convolution_2d(img, kernel):
     h, w = img.shape
@@ -1589,56 +2122,103 @@ def apply_convolution_2d(img, kernel):
     out_h = h - kh + 1
     out_w = w - kw + 1
     feature_map = np.zeros((out_h, out_w))
-    
+
     for i in range(out_h):
         for j in range(out_w):
             roi = img[i:i+kh, j:j+kw]
             feature_map[i, j] = np.sum(roi * kernel)
-            
+
     return feature_map
+
 
 def draw_cnn_filter_view(filter_name):
     kernel = filter_types[filter_name]
     feature_map = apply_convolution_2d(base_img, kernel)
-    
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4), gridspec_kw={'width_ratios': [1.2, 0.8, 1.2]})
+
+    fig, axes = plt.subplots(
+        1, 3, figsize=(
+            12, 4), gridspec_kw={
+            'width_ratios': [
+                1.2, 0.8, 1.2]})
     fig.patch.set_facecolor('#0f172a')
-    
+
     # 1. 원본 이미지
     im0 = axes[0].imshow(base_img, cmap='gray', vmin=0, vmax=1)
-    axes[0].set_title("Input Image (8x8)", color='white', fontweight='bold', fontsize=11)
+    axes[0].set_title(
+        "Input Image (8x8)",
+        color='white',
+        fontweight='bold',
+        fontsize=11)
     axes[0].tick_params(colors='white')
     # 셀 값 텍스트 오버레이
     for i in range(8):
         for j in range(8):
-            axes[0].text(j, i, f"{base_img[i,j]:.0f}", color='blue' if base_img[i,j] > 0.5 else 'white', ha='center', va='center', fontsize=8, fontweight='bold')
-            
+            axes[0].text(j,
+                         i,
+                         f"{base_img[i,
+                                     j]:.0f}",
+                         color='blue' if base_img[i,
+                                                  j] > 0.5 else 'white',
+                         ha='center',
+                         va='center',
+                         fontsize=8,
+                         fontweight='bold')
+
     # 2. 3x3 필터 커널
     axes[1].imshow(kernel, cmap='coolwarm', vmin=-2, vmax=2)
-    axes[1].set_title(f"Filter: {filter_name.split()[0]}", color='white', fontweight='bold', fontsize=10)
+    axes[1].set_title(
+        f"Filter: {
+            filter_name.split()[0]}",
+        color='white',
+        fontweight='bold',
+        fontsize=10)
     axes[1].axis('off')
     for i in range(3):
         for j in range(3):
-            axes[1].text(j, i, f"{kernel[i,j]:.2f}", color='black', ha='center', va='center', fontsize=10, fontweight='bold')
-            
+            axes[1].text(j,
+                         i,
+                         f"{kernel[i,
+                                   j]:.2f}",
+                         color='black',
+                         ha='center',
+                         va='center',
+                         fontsize=10,
+                         fontweight='bold')
+
     # 3. 출력 피처맵
     min_f, max_f = feature_map.min(), feature_map.max()
     norm_val = max(abs(min_f), abs(max_f), 1e-5)
-    im2 = axes[2].imshow(feature_map, cmap='magma', vmin=-norm_val, vmax=norm_val)
-    axes[2].set_title("Feature Map (6x6)", color='white', fontweight='bold', fontsize=11)
+    im2 = axes[2].imshow(
+        feature_map,
+        cmap='magma',
+        vmin=-norm_val,
+        vmax=norm_val)
+    axes[2].set_title(
+        "Feature Map (6x6)",
+        color='white',
+        fontweight='bold',
+        fontsize=11)
     axes[2].tick_params(colors='white')
     for i in range(6):
         for j in range(6):
-            axes[2].text(j, i, f"{feature_map[i,j]:.1f}", color='yellow' if abs(feature_map[i,j]) > 0.5 else 'white', ha='center', va='center', fontsize=8, fontweight='bold')
-            
+            axes[2].text(j, i, f"{feature_map[i, j]:.1f}", color='yellow' if abs(
+                feature_map[i, j]) > 0.5 else 'white', ha='center', va='center', fontsize=8, fontweight='bold')
+
     plt.tight_layout()
     plt.show()
 
-sel_filter = widgets.Dropdown(options=list(filter_types.keys()), value='Sobel Vertical (세로 에지)', 
+
+sel_filter = widgets.Dropdown(options=list(filter_types.keys()), value='Sobel Vertical (세로 에지)',
                               description='Select Filter:', style={'description_width': 'initial'}, layout=widgets.Layout(width='60%'))
 
-ui_cnn = widgets.HBox([sel_filter], layout=widgets.Layout(justify_content='center', padding='10px'))
-out_cnn = widgets.interactive_output(draw_cnn_filter_view, {'filter_name': sel_filter})
+ui_cnn = widgets.HBox(
+    [sel_filter],
+    layout=widgets.Layout(
+        justify_content='center',
+        padding='10px'))
+out_cnn = widgets.interactive_output(
+    draw_cnn_filter_view, {
+        'filter_name': sel_filter})
 
 title_cnn = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #455a64, #607d8b); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -1668,68 +2248,101 @@ import ipywidgets as widgets
 from IPython.display import display
 
 # 가상 타임스텝 토큰들
-tokens = ["Input_0 (I)", "Input_1 (love)", "Input_2 (deep)", "Input_3 (learning)"]
+tokens = [
+    "Input_0 (I)",
+    "Input_1 (love)",
+    "Input_2 (deep)",
+    "Input_3 (learning)"]
 num_steps = len(tokens)
 
 # 정보 잔존 강도 시뮬레이션 계산
 # Vanilla RNN은 decay가 심하고, LSTM은 cell state 보호 덕에 길게 보존됨
+
+
 def calculate_memory_intensity(cell_type, forget_rate):
     rnn_history = []
     lstm_history = []
-    
+
     # 0단계에서 들어온 정보 "I"의 은닉 상태 내 가중치 지수
     current_rnn = 1.0
     current_lstm = 1.0
-    
+
     for t in range(num_steps):
         rnn_history.append(current_rnn)
         lstm_history.append(current_lstm)
-        
+
         # RNN: 순방향 가중합 반복에 따른 정보 지수 희석 (t승 비례 소실)
         current_rnn *= (1.0 - forget_rate * 1.5)
         current_rnn = max(0.0, current_rnn)
-        
+
         # LSTM: Cell State 보호를 통해 억제
         current_lstm *= (1.0 - forget_rate * 0.25)
-        
+
     return rnn_history if cell_type == 'Vanilla RNN' else lstm_history
+
 
 def draw_sequential_memory_view(cell_type, forget_rate):
     history = calculate_memory_intensity(cell_type, forget_rate)
-    
+
     fig, ax = plt.subplots(figsize=(9, 4.5))
     fig.patch.set_facecolor('#0f172a')
     ax.set_facecolor('#1e293b')
-    
+
     # 바 차트 그리기
-    colors = ['#f87171' if cell_type == 'Vanilla RNN' else '#60a5fa' for _ in range(num_steps)]
-    bars = ax.bar(tokens, history, color=colors, edgecolor='white', alpha=0.85, width=0.5)
-    
+    colors = ['#f87171' if cell_type ==
+              'Vanilla RNN' else '#60a5fa' for _ in range(num_steps)]
+    bars = ax.bar(
+        tokens,
+        history,
+        color=colors,
+        edgecolor='white',
+        alpha=0.85,
+        width=0.5)
+
     # 수치 텍스트 표시
     for bar in bars:
         h = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width()/2.0, h + 0.02, f"{h*100:.1f}%", ha='center', va='bottom', color='white', fontweight='bold')
-        
+        ax.text(bar.get_x() + bar.get_width()/2.0,
+                h + 0.02,
+                f"{h*100:.1f}%",
+                ha='center',
+                va='bottom',
+                color='white',
+                fontweight='bold')
+
     ax.set_ylim(0, 1.15)
-    ax.set_ylabel("Retained Signal Intensity of 'Input_0 (I)'", color='white', fontsize=10)
-    ax.set_title(f"Memory Retention Profile of Initial Token: {cell_type}", color='white', fontsize=13, fontweight='bold', pad=10)
+    ax.set_ylabel(
+        "Retained Signal Intensity of 'Input_0 (I)'",
+        color='white',
+        fontsize=10)
+    ax.set_title(
+        f"Memory Retention Profile of Initial Token: {cell_type}",
+        color='white',
+        fontsize=13,
+        fontweight='bold',
+        pad=10)
     ax.tick_params(colors='white')
     ax.grid(True, color='#ffffff', alpha=0.08)
-    
+
     # 한계 지점 점선 표시
-    ax.axhline(0.2, color='#ef4444', ls='--', alpha=0.8, label='Critical Information Loss Barrier (20%)')
+    ax.axhline(0.2, color='#ef4444', ls='--', alpha=0.8,
+               label='Critical Information Loss Barrier (20%)')
     ax.legend(facecolor='#0f172a', edgecolor='none', labelcolor='white')
-    
+
     plt.tight_layout()
     plt.show()
 
-rad_cell = widgets.RadioButtons(options=['Vanilla RNN', 'LSTM (with Cell State Gate)'], value='Vanilla RNN', 
-                               description='Cell Type:', style={'description_width': 'initial'})
-sld_forget = widgets.FloatSlider(value=0.3, min=0.1, max=0.5, step=0.05, description='Forgetting Rate:', 
+
+rad_cell = widgets.RadioButtons(options=['Vanilla RNN', 'LSTM (with Cell State Gate)'], value='Vanilla RNN',
+                                description='Cell Type:', style={'description_width': 'initial'})
+sld_forget = widgets.FloatSlider(value=0.3, min=0.1, max=0.5, step=0.05, description='Forgetting Rate:',
                                  style={'description_width': 'initial'}, layout=widgets.Layout(width='50%'))
 
-ui_seq = widgets.HBox([rad_cell, sld_forget], layout=widgets.Layout(justify_content='space-around', align_items='center', padding='10px'))
-out_seq = widgets.interactive_output(draw_sequential_memory_view, {'cell_type': rad_cell, 'forget_rate': sld_forget})
+ui_seq = widgets.HBox([rad_cell, sld_forget], layout=widgets.Layout(
+    justify_content='space-around', align_items='center', padding='10px'))
+out_seq = widgets.interactive_output(
+    draw_sequential_memory_view, {
+        'cell_type': rad_cell, 'forget_rate': sld_forget})
 
 title_seq = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #b71c1c, #d32f2f); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -1774,45 +2387,62 @@ sentences = {
         'src': ["나는", "학생", "입니다"],
         'tgt': ["I", "am", "a", "student"],
         'matrix': np.array([
-            [0.85, 0.1,  0.05], # I -> 나는(0.85)
+            [0.85, 0.1,  0.05],  # I -> 나는(0.85)
             [0.1,  0.1,  0.8],  # am -> 입니다(0.8)
-            [0.15, 0.7,  0.15], # a -> 학생(0.7)
+            [0.15, 0.7,  0.15],  # a -> 학생(0.7)
             [0.05, 0.9,  0.05]  # student -> 학생(0.9)
         ])
     }
 }
+
 
 def draw_attention_mapping(pair_name, decoder_step):
     data = sentences[pair_name]
     src = data['src']
     tgt = data['tgt']
     matrix = data['matrix']
-    
+
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     fig.patch.set_facecolor('#0f172a')
-    
+
     # 1. 어텐션 연결 다이어그램 (좌측)
     ax_diag = axes[0]
     ax_diag.set_facecolor('#1e293b')
     ax_diag.axis('off')
-    
+
     # 노드 배치
     src_x, tgt_x = 0.2, 0.8
     src_y = np.linspace(0.8, 0.2, len(src))
     tgt_y = np.linspace(0.85, 0.15, len(tgt))
-    
+
     # 소스(인코더) 노드 그리기
     for i, s_word in enumerate(src):
         ax_diag.scatter(src_x, src_y[i], color='#3b82f6', s=500, zorder=5)
-        ax_diag.text(src_x - 0.04, src_y[i], s_word, color='white', ha='right', va='center', fontweight='bold', fontsize=10)
-        
+        ax_diag.text(
+            src_x - 0.04,
+            src_y[i],
+            s_word,
+            color='white',
+            ha='right',
+            va='center',
+            fontweight='bold',
+            fontsize=10)
+
     # 타겟(디코더) 노드 그리기 (현재 스텝은 노란색 강조)
     for j, t_word in enumerate(tgt):
         is_current = (j == decoder_step)
         node_color = '#eab308' if is_current else '#a855f7'
         ax_diag.scatter(tgt_x, tgt_y[j], color=node_color, s=500, zorder=5)
-        ax_diag.text(tgt_x + 0.04, tgt_y[j], t_word, color='white', ha='left', va='center', fontweight='bold', fontsize=10)
-        
+        ax_diag.text(
+            tgt_x + 0.04,
+            tgt_y[j],
+            t_word,
+            color='white',
+            ha='left',
+            va='center',
+            fontweight='bold',
+            fontsize=10)
+
     # 가중치 굵기 결합 연결선 그리기
     current_weights = matrix[decoder_step]
     for i in range(len(src)):
@@ -1820,37 +2450,74 @@ def draw_attention_mapping(pair_name, decoder_step):
         line_w = max(0.5, alpha * 6)
         line_color = '#eab308' if alpha > 0.4 else '#64748b'
         line_alpha = max(0.1, alpha)
-        ax_diag.plot([src_x, tgt_x], [src_y[i], tgt_y[j]], color=line_color, lw=line_w, alpha=line_alpha, zorder=1)
-        
-    ax_diag.set_title(f"Alignment connections for target: '{tgt[decoder_step]}'", color='white', fontsize=11, fontweight='bold', pad=10)
-    
+        ax_diag.plot([src_x, tgt_x], [src_y[i], tgt_y[j]],
+                     color=line_color, lw=line_w, alpha=line_alpha, zorder=1)
+
+    ax_diag.set_title(
+        f"Alignment connections for target: '{
+            tgt[decoder_step]}'",
+        color='white',
+        fontsize=11,
+        fontweight='bold',
+        pad=10)
+
     # 2. 2D 어텐션 가이트 맵 (우측)
     ax_map = axes[1]
     ax_map.set_facecolor('#1e293b')
-    
+
     im = ax_map.imshow(matrix, cmap='magma', vmin=0, vmax=1)
-    
+
     ax_map.set_xticks(np.arange(len(src)))
     ax_map.set_yticks(np.arange(len(tgt)))
     ax_map.set_xticklabels(src, color='white', fontweight='bold')
     ax_map.set_yticklabels(tgt, color='white', fontweight='bold')
-    
+
     # 현재 디코더 스텝 표시 상자
-    rect = plt.Rectangle((-0.5, decoder_step - 0.5), len(src), 1, fill=False, edgecolor='#10b981', linewidth=3, zorder=10)
+    rect = plt.Rectangle(
+        (-0.5,
+         decoder_step - 0.5),
+        len(src),
+        1,
+        fill=False,
+        edgecolor='#10b981',
+        linewidth=3,
+        zorder=10)
     ax_map.add_patch(rect)
-    
-    ax_map.set_title("2D Attention Weight Matrix Map", color='white', fontsize=12, fontweight='bold', pad=10)
+
+    ax_map.set_title(
+        "2D Attention Weight Matrix Map",
+        color='white',
+        fontsize=12,
+        fontweight='bold',
+        pad=10)
     ax_map.tick_params(colors='white')
-    
+
     plt.tight_layout()
     plt.show()
 
-# 컨트롤러 배치
-sel_pair = widgets.Dropdown(options=list(sentences.keys()), value='Korean to English', description='Language Pair:', style={'description_width': 'initial'})
-sld_step = widgets.IntSlider(value=0, min=0, max=3, step=1, description='Decoder Step:', style={'description_width': 'initial'})
 
-ui_attn = widgets.HBox([sel_pair, sld_step], layout=widgets.Layout(justify_content='space-around', padding='10px'))
-out_attn = widgets.interactive_output(draw_attention_mapping, {'pair_name': sel_pair, 'decoder_step': sld_step})
+# 컨트롤러 배치
+sel_pair = widgets.Dropdown(
+    options=list(
+        sentences.keys()),
+    value='Korean to English',
+    description='Language Pair:',
+    style={
+        'description_width': 'initial'})
+sld_step = widgets.IntSlider(
+    value=0,
+    min=0,
+    max=3,
+    step=1,
+    description='Decoder Step:',
+    style={
+        'description_width': 'initial'})
+
+ui_attn = widgets.HBox([sel_pair, sld_step], layout=widgets.Layout(
+    justify_content='space-around', padding='10px'))
+out_attn = widgets.interactive_output(
+    draw_attention_mapping, {
+        'pair_name': sel_pair, 'decoder_step': sld_step})
 
 title_attn = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #4a148c, #7b1fa2); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -1880,7 +2547,16 @@ import ipywidgets as widgets
 from IPython.display import display
 
 # 가상 텍스트 문장 단어 리스트
-tokens = ["The", "animal", "didn't", "cross", "street", "because", "it", "was", "tired"]
+tokens = [
+    "The",
+    "animal",
+    "didn't",
+    "cross",
+    "street",
+    "because",
+    "it",
+    "was",
+    "tired"]
 n_tok = len(tokens)
 
 # 2개 가상 헤드의 어텐션 가중치 매트릭스 정의
@@ -1898,32 +2574,54 @@ for i in range(n_tok):
 head_2 = np.zeros((n_tok, n_tok))
 for i in range(n_tok):
     head_2[i, i] = 0.5
-head_2[3, 4] = 0.85 # 'cross' -> 'street' 집중
+head_2[3, 4] = 0.85  # 'cross' -> 'street' 집중
 head_2[8, 1] = 0.7  # 'tired' -> 'animal' 집중
 for i in range(n_tok):
     head_2[i] = head_2[i] / np.sum(head_2[i])
 
+
 def draw_transformer_self_attention(head_select):
     matrix = head_1 if head_select == 'Head 1 (지시대명사-명사 연계)' else head_2
     color_map = 'Blues' if head_select == 'Head 1 (지시대명사-명사 연계)' else 'Greens'
-    
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5), gridspec_kw={'width_ratios': [1.3, 1.0]})
+
+    fig, axes = plt.subplots(
+        1, 2, figsize=(
+            12, 5), gridspec_kw={
+            'width_ratios': [
+                1.3, 1.0]})
     fig.patch.set_facecolor('#0f172a')
-    
+
     # 1. 자가 어텐션 연결선 다이어그램 (좌측)
     ax_diag = axes[0]
     ax_diag.set_facecolor('#1e293b')
     ax_diag.axis('off')
-    
+
     # 단어들을 수직 양쪽에 정렬해 선으로 연결
     ys = np.linspace(0.85, 0.15, n_tok)
     left_x, right_x = 0.2, 0.8
-    
+
     for i, tok in enumerate(tokens):
-        ax_diag.scatter([left_x, right_x], [ys[i], ys[i]], color='#8b5cf6', s=100, zorder=5)
-        ax_diag.text(left_x - 0.03, ys[i], tok, color='white', ha='right', va='center', fontweight='bold', fontsize=9)
-        ax_diag.text(right_x + 0.03, ys[i], tok, color='white', ha='left', va='center', fontweight='bold', fontsize=9)
-        
+        ax_diag.scatter([left_x, right_x], [ys[i], ys[i]],
+                        color='#8b5cf6', s=100, zorder=5)
+        ax_diag.text(
+            left_x - 0.03,
+            ys[i],
+            tok,
+            color='white',
+            ha='right',
+            va='center',
+            fontweight='bold',
+            fontsize=9)
+        ax_diag.text(
+            right_x + 0.03,
+            ys[i],
+            tok,
+            color='white',
+            ha='left',
+            va='center',
+            fontweight='bold',
+            fontsize=9)
+
     # 연결선 긋기
     for i in range(n_tok):
         for j in range(n_tok):
@@ -1931,40 +2629,71 @@ def draw_transformer_self_attention(head_select):
             if weight > 0.05:
                 line_w = weight * 6
                 alpha = max(0.08, weight)
-                line_color = '#3b82f6' if head_select.startswith('Head 1') else '#10b981'
-                ax_diag.plot([left_x, right_x], [ys[i], ys[j]], color=line_color, lw=line_w, alpha=alpha, zorder=1)
-                
-    ax_diag.set_title("Self-Attention Connection Diagram", color='white', fontsize=12, fontweight='bold', pad=10)
-    
+                line_color = '#3b82f6' if head_select.startswith(
+                    'Head 1') else '#10b981'
+                ax_diag.plot([left_x, right_x], [ys[i], ys[j]],
+                             color=line_color, lw=line_w, alpha=alpha, zorder=1)
+
+    ax_diag.set_title(
+        "Self-Attention Connection Diagram",
+        color='white',
+        fontsize=12,
+        fontweight='bold',
+        pad=10)
+
     # 2. 2D 어텐션 맵 (우측)
     ax_map = axes[1]
     ax_map.set_facecolor('#1e293b')
-    
+
     im = ax_map.imshow(matrix, cmap=color_map, vmin=0, vmax=1)
-    
+
     ax_map.set_xticks(np.arange(n_tok))
     ax_map.set_yticks(np.arange(n_tok))
-    ax_map.set_xticklabels(tokens, color='white', fontweight='bold', rotation=45, ha='right')
+    ax_map.set_xticklabels(
+        tokens,
+        color='white',
+        fontweight='bold',
+        rotation=45,
+        ha='right')
     ax_map.set_yticklabels(tokens, color='white', fontweight='bold')
-    
+
     # 어텐션 셀 값 오버레이
     for i in range(n_tok):
         for j in range(n_tok):
             val = matrix[i, j]
             if val > 0.1:
-                ax_map.text(j, i, f"{val:.1f}", color='black' if val > 0.5 else 'white', ha='center', va='center', fontsize=8, fontweight='bold')
-                
-    ax_map.set_title("Head Attention Map", color='white', fontsize=12, fontweight='bold', pad=10)
+                ax_map.text(j,
+                            i,
+                            f"{val:.1f}",
+                            color='black' if val > 0.5 else 'white',
+                            ha='center',
+                            va='center',
+                            fontsize=8,
+                            fontweight='bold')
+
+    ax_map.set_title(
+        "Head Attention Map",
+        color='white',
+        fontsize=12,
+        fontweight='bold',
+        pad=10)
     ax_map.tick_params(colors='white')
-    
+
     plt.tight_layout()
     plt.show()
 
-rad_head = widgets.RadioButtons(options=['Head 1 (지시대명사-명사 연계)', 'Head 2 (동사-목적어 구조 연계)'], 
-                               value='Head 1 (지시대명사-명사 연계)', description='Select Head:', style={'description_width': 'initial'})
 
-ui_trans = widgets.HBox([rad_head], layout=widgets.Layout(justify_content='center', padding='10px'))
-out_trans = widgets.interactive_output(draw_transformer_self_attention, {'head_select': rad_head})
+rad_head = widgets.RadioButtons(options=['Head 1 (지시대명사-명사 연계)', 'Head 2 (동사-목적어 구조 연계)'],
+                                value='Head 1 (지시대명사-명사 연계)', description='Select Head:', style={'description_width': 'initial'})
+
+ui_trans = widgets.HBox(
+    [rad_head],
+    layout=widgets.Layout(
+        justify_content='center',
+        padding='10px'))
+out_trans = widgets.interactive_output(
+    draw_transformer_self_attention, {
+        'head_select': rad_head})
 
 title_trans = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #311b92, #512da8); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -1994,6 +2723,8 @@ import ipywidgets as widgets
 from IPython.display import display, HTML
 
 # 간단한 띄어쓰기 및 특수문자 분리 기반 가상 토크나이저 (Subword 토크나이저 모사)
+
+
 def mock_tokenize(text):
     import re
     # 구두점 분리 및 소문자화
@@ -2008,82 +2739,125 @@ def mock_tokenize(text):
             tokens.append(w)
     return tokens
 
+
 def draw_masking_matrices(text, mask_idx):
     tokens = mock_tokenize(text)
     if not tokens:
         tokens = ["[EMPTY]"]
     n_tok = len(tokens)
-    
+
     # 제한된 토큰 길이로 시각화 (최대 12개)
     if n_tok > 12:
         tokens = tokens[:12]
         n_tok = 12
-        
+
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     fig.patch.set_facecolor('#0f172a')
-    
+
     # 1. GPT 방식: 인과관계 마스킹 (Causal Mask)
     ax_gpt = axes[0]
     ax_gpt.set_facecolor('#1e293b')
-    
+
     causal_mask = np.tril(np.ones((n_tok, n_tok)))
     im_gpt = ax_gpt.imshow(causal_mask, cmap='Blues', vmin=0, vmax=1)
-    
+
     ax_gpt.set_xticks(np.arange(n_tok))
     ax_gpt.set_yticks(np.arange(n_tok))
-    ax_gpt.set_xticklabels(tokens, color='white', rotation=45, ha='right', fontweight='bold', fontsize=9)
-    ax_gpt.set_yticklabels(tokens, color='white', fontweight='bold', fontsize=9)
-    
+    ax_gpt.set_xticklabels(
+        tokens,
+        color='white',
+        rotation=45,
+        ha='right',
+        fontweight='bold',
+        fontsize=9)
+    ax_gpt.set_yticklabels(
+        tokens,
+        color='white',
+        fontweight='bold',
+        fontsize=9)
+
     for i in range(n_tok):
         for j in range(n_tok):
             val = causal_mask[i, j]
             text_color = 'white' if val == 1 else '#64748b'
-            ax_gpt.text(j, i, '1' if val == 1 else '0\n(Mask)', ha='center', va='center', color=text_color, fontsize=8)
-            
-    ax_gpt.set_title("GPT Causal Masking (Look-ahead block)", color='white', fontsize=12, pad=10, fontweight='bold')
-    
+            ax_gpt.text(
+                j,
+                i,
+                '1' if val == 1 else '0\n(Mask)',
+                ha='center',
+                va='center',
+                color=text_color,
+                fontsize=8)
+
+    ax_gpt.set_title(
+        "GPT Causal Masking (Look-ahead block)",
+        color='white',
+        fontsize=12,
+        pad=10,
+        fontweight='bold')
+
     # 2. BERT 방식: 마스크 언어 모델 (MLM Masking)
     ax_bert = axes[1]
     ax_bert.set_facecolor('#1e293b')
-    
+
     # 2D Attention 공간 (기본은 All-to-All)
     bert_mask = np.ones((n_tok, n_tok))
-    
+
     # 타겟 인덱스 마스킹 토큰으로 치환
     bert_tokens = tokens.copy()
     mask_target = mask_idx % n_tok if n_tok > 0 else 0
     bert_tokens[mask_target] = "[MASK]"
-    
+
     # MASK 토큰 행/열 강조를 위해 시각적 가중치 조정
     bert_mask[mask_target, :] = 0.5
     bert_mask[:, mask_target] = 0.5
     bert_mask[mask_target, mask_target] = 0.8
-    
+
     im_bert = ax_bert.imshow(bert_mask, cmap='Greens', vmin=0, vmax=1)
-    
+
     ax_bert.set_xticks(np.arange(n_tok))
     ax_bert.set_yticks(np.arange(n_tok))
-    ax_bert.set_xticklabels(bert_tokens, color='white', rotation=45, ha='right', fontweight='bold', fontsize=9)
-    ax_bert.set_yticklabels(bert_tokens, color='white', fontweight='bold', fontsize=9)
-    
+    ax_bert.set_xticklabels(
+        bert_tokens,
+        color='white',
+        rotation=45,
+        ha='right',
+        fontweight='bold',
+        fontsize=9)
+    ax_bert.set_yticklabels(
+        bert_tokens,
+        color='white',
+        fontweight='bold',
+        fontsize=9)
+
     # MASK 셀 하이라이트 박스
-    rect = plt.Rectangle((-0.5, mask_target-0.5), n_tok, 1, fill=False, edgecolor='#ef4444', lw=2)
+    rect = plt.Rectangle((-0.5, mask_target-0.5), n_tok, 1,
+                         fill=False, edgecolor='#ef4444', lw=2)
     ax_bert.add_patch(rect)
-    
-    ax_bert.set_title("BERT Masked Language Model (Bidirectional)", color='white', fontsize=12, pad=10, fontweight='bold')
-    
+
+    ax_bert.set_title(
+        "BERT Masked Language Model (Bidirectional)",
+        color='white',
+        fontsize=12,
+        pad=10,
+        fontweight='bold')
+
     plt.tight_layout()
     plt.show()
 
+
 # UI 컨트롤러
-txt_sentence = widgets.Text(value="Artificial intelligence is transforming the world.", 
-                            placeholder="Enter a sentence...", description="Input text:", 
+txt_sentence = widgets.Text(value="Artificial intelligence is transforming the world.",
+                            placeholder="Enter a sentence...", description="Input text:",
                             layout=widgets.Layout(width='60%'))
-sld_mask_idx = widgets.IntSlider(value=2, min=0, max=10, step=1, description='BERT Mask Index:', 
+sld_mask_idx = widgets.IntSlider(value=2, min=0, max=10, step=1, description='BERT Mask Index:',
                                  style={'description_width': 'initial'}, layout=widgets.Layout(width='30%'))
 
-ui_llm = widgets.HBox([txt_sentence, sld_mask_idx], layout=widgets.Layout(justify_content='center', padding='10px'))
-out_llm = widgets.interactive_output(draw_masking_matrices, {'text': txt_sentence, 'mask_idx': sld_mask_idx})
+ui_llm = widgets.HBox([txt_sentence, sld_mask_idx], layout=widgets.Layout(
+    justify_content='center', padding='10px'))
+out_llm = widgets.interactive_output(
+    draw_masking_matrices, {
+        'text': txt_sentence, 'mask_idx': sld_mask_idx})
 
 title_llm = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #004d40, #00897b); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -2114,66 +2888,111 @@ from IPython.display import display
 
 # 가상 VAE 디코더 함수 정의
 # Latent Vector z1, z2를 입력받아 2D 기하 데이터(나비 또는 심장 형태의 곡선)를 찌그러뜨리거나 회전 변환
+
+
 def virtual_decoder(z1, z2):
     t = np.linspace(0, 2 * np.pi, 200)
     # 기본 하트 곡선 공식
     x = 16 * np.sin(t) ** 3
     y = 13 * np.cos(t) - 5 * np.cos(2*t) - 2 * np.cos(3*t) - np.cos(4*t)
-    
+
     # 잠재 공간 변수 z1, z2를 통한 스케일 변환 및 전단/회전
     scale_x = 1.0 + z1 * 0.5
     scale_y = 1.0 + z2 * 0.5
     shear = z1 * z2 * 0.3
-    
+
     # 비선형 매핑 효과
     x_gen = scale_x * x + shear * y
     y_gen = scale_y * y + np.sin(z1) * x
-    
+
     return x_gen, y_gen
 
 # 시각화 대시보드 업데이트 함수
+
+
 def update_vae_plot(z1, z2):
     fig, axes = plt.subplots(1, 2, figsize=(11, 5))
-    
+
     # Left Panel: Latent Space Map
     axes[0].set_facecolor('#1a1a2e')
-    grid_z1, grid_z2 = np.meshgrid(np.linspace(-3, 3, 50), np.linspace(-3, 3, 50))
-    axes[0].contourf(grid_z1, grid_z2, np.sqrt(grid_z1**2 + grid_z2**2), cmap='magma', alpha=0.6)
-    axes[0].scatter(z1, z2, color='#00f7ff', s=150, edgecolor='white', linewidth=2, zorder=5, label='Current z')
-    axes[0].set_title("Latent Space (2D Gaussian Prior)", color='white', fontsize=12, pad=10)
+    grid_z1, grid_z2 = np.meshgrid(
+        np.linspace(-3, 3, 50), np.linspace(-3, 3, 50))
+    axes[0].contourf(
+        grid_z1,
+        grid_z2,
+        np.sqrt(
+            grid_z1**2 +
+            grid_z2**2),
+        cmap='magma',
+        alpha=0.6)
+    axes[0].scatter(
+        z1,
+        z2,
+        color='#00f7ff',
+        s=150,
+        edgecolor='white',
+        linewidth=2,
+        zorder=5,
+        label='Current z')
+    axes[0].set_title("Latent Space (2D Gaussian Prior)",
+                      color='white', fontsize=12, pad=10)
     axes[0].set_xlabel("Latent Variable z1", color='white')
     axes[0].set_ylabel("Latent Variable z2", color='white')
     axes[0].tick_params(colors='white')
     axes[0].grid(True, color='#ffffff', alpha=0.1)
     axes[0].legend(loc='upper right')
-    
+
     # Right Panel: Decoded Reconstructed Space
     axes[1].set_facecolor('#16161a')
     x_gen, y_gen = virtual_decoder(z1, z2)
-    axes[1].plot(x_gen, y_gen, color='#ff007f', linewidth=3, label='Decoded Shape')
-    axes[1].scatter(x_gen, y_gen, c=np.linspace(0, 1, 200), cmap='spring', s=10, alpha=0.8)
-    axes[1].set_title(f"Decoded Data Space (z=[{z1:.2f}, {z2:.2f}])", color='white', fontsize=12, pad=10)
+    axes[1].plot(
+        x_gen,
+        y_gen,
+        color='#ff007f',
+        linewidth=3,
+        label='Decoded Shape')
+    axes[1].scatter(
+        x_gen,
+        y_gen,
+        c=np.linspace(
+            0,
+            1,
+            200),
+        cmap='spring',
+        s=10,
+        alpha=0.8)
+    axes[1].set_title(
+        f"Decoded Data Space (z=[{
+            z1:.2f}, {
+            z2:.2f}])",
+        color='white',
+        fontsize=12,
+        pad=10)
     axes[1].set_xlim(-30, 30)
     axes[1].set_ylim(-30, 30)
     axes[1].tick_params(colors='white')
     axes[1].grid(True, color='#ffffff', alpha=0.1)
     axes[1].legend(loc='upper right')
-    
+
     fig.patch.set_facecolor('#0f0f1b')
     plt.tight_layout()
     plt.show()
 
+
 # 슬라이더 구성
-z1_slider = widgets.FloatSlider(value=0.0, min=-2.5, max=2.5, step=0.1, description='Latent z1:', 
-                                style={'description_width': 'initial'}, 
+z1_slider = widgets.FloatSlider(value=0.0, min=-2.5, max=2.5, step=0.1, description='Latent z1:',
+                                style={'description_width': 'initial'},
                                 layout=widgets.Layout(width='45%'))
-z2_slider = widgets.FloatSlider(value=0.0, min=-2.5, max=2.5, step=0.1, description='Latent z2:', 
-                                style={'description_width': 'initial'}, 
+z2_slider = widgets.FloatSlider(value=0.0, min=-2.5, max=2.5, step=0.1, description='Latent z2:',
+                                style={'description_width': 'initial'},
                                 layout=widgets.Layout(width='45%'))
 
 # 아웃풋 바인딩
-ui = widgets.HBox([z1_slider, z2_slider], layout=widgets.Layout(justify_content='center', padding='10px'))
-out = widgets.interactive_output(update_vae_plot, {'z1': z1_slider, 'z2': z2_slider})
+ui = widgets.HBox([z1_slider, z2_slider], layout=widgets.Layout(
+    justify_content='center', padding='10px'))
+out = widgets.interactive_output(
+    update_vae_plot, {
+        'z1': z1_slider, 'z2': z2_slider})
 
 # UI 헤더 디자인
 title_widget = widgets.HTML("""
@@ -2207,6 +3026,8 @@ import ipywidgets as widgets
 from IPython.display import display, clear_output
 
 # 가상의 GAN 네트워크 정의
+
+
 class SimpleGenerator(nn.Module):
     def __init__(self):
         super(SimpleGenerator, self).__init__()
@@ -2216,8 +3037,10 @@ class SimpleGenerator(nn.Module):
             nn.ReLU(),
             nn.Linear(16, 1)
         )
+
     def forward(self, z):
         return self.fc(z)
+
 
 class SimpleDiscriminator(nn.Module):
     def __init__(self):
@@ -2229,8 +3052,10 @@ class SimpleDiscriminator(nn.Module):
             nn.Linear(16, 1),
             nn.Sigmoid()
         )
+
     def forward(self, x):
         return self.fc(x)
+
 
 # 모델 초기화
 G = SimpleGenerator()
@@ -2248,31 +3073,32 @@ real_std = 0.7
 # 시각화 대시보드
 out_gan = widgets.Output()
 
+
 def train_gan_steps(steps=20):
     G.train()
     D.train()
-    
+
     for _ in range(steps):
         # 1. 판별기(Discriminator) 학습
         optimizer_D.zero_grad()
-        
+
         # 진짜 데이터 샘플링
         real_data = torch.randn(64, 1) * real_std + real_mean
         real_labels = torch.ones(64, 1)
         output_real = D(real_data)
         loss_D_real = criterion(output_real, real_labels)
-        
+
         # 가짜 데이터 생성 및 샘플링
         noise = torch.randn(64, 1)
         fake_data = G(noise)
         fake_labels = torch.zeros(64, 1)
         output_fake = D(fake_data.detach())
         loss_D_fake = criterion(output_fake, fake_labels)
-        
+
         loss_D = loss_D_real + loss_D_fake
         loss_D.backward()
         optimizer_D.step()
-        
+
         # 2. 생성기(Generator) 학습
         optimizer_G.zero_grad()
         # 생성기가 판별기를 속이도록 (진짜 레이블 1을 유도)
@@ -2281,49 +3107,79 @@ def train_gan_steps(steps=20):
         loss_G.backward()
         optimizer_G.step()
 
+
 def update_gan_dashboard(change=None):
     with out_gan:
         clear_output(wait=True)
         G.eval()
         D.eval()
-        
+
         # 데이터 분포 드로잉을 위한 샘플링
         noise = torch.randn(1000, 1)
         with torch.no_grad():
             generated_samples = G(noise).numpy().flatten()
-            
+
         real_samples = np.random.normal(real_mean, real_std, 1000)
-        
+
         # Plot 설정
         fig, ax = plt.subplots(figsize=(10, 5))
         ax.set_facecolor('#1a1a2e')
         fig.patch.set_facecolor('#0f0f1b')
-        
+
         # 히스토그램 그리기
-        ax.hist(real_samples, bins=40, density=True, color='#4caf50', alpha=0.6, label='Real Data N(4.0, 0.7)')
-        ax.hist(generated_samples, bins=40, density=True, color='#e91e63', alpha=0.6, label='Generator (Fake Data)')
-        
+        ax.hist(
+            real_samples,
+            bins=40,
+            density=True,
+            color='#4caf50',
+            alpha=0.6,
+            label='Real Data N(4.0, 0.7)')
+        ax.hist(
+            generated_samples,
+            bins=40,
+            density=True,
+            color='#e91e63',
+            alpha=0.6,
+            label='Generator (Fake Data)')
+
         # 판별기의 확률 경계 시각화
         x_grid = torch.linspace(0, 8, 200).view(-1, 1)
         with torch.no_grad():
             d_probs = D(x_grid).numpy().flatten()
-        ax.plot(x_grid.numpy().flatten(), d_probs, color='#ffeb3b', linewidth=2.5, linestyle='--', label='Discriminator D(x)')
-        
-        ax.set_title("1D GAN adversarial distribution matching", color='white', fontsize=14, pad=10)
+        ax.plot(
+            x_grid.numpy().flatten(),
+            d_probs,
+            color='#ffeb3b',
+            linewidth=2.5,
+            linestyle='--',
+            label='Discriminator D(x)')
+
+        ax.set_title(
+            "1D GAN adversarial distribution matching",
+            color='white',
+            fontsize=14,
+            pad=10)
         ax.set_xlabel("Data Value (x)", color='white')
         ax.set_ylabel("Probability Density / D Output", color='white')
         ax.set_xlim(0, 8)
         ax.set_ylim(0, 1.2)
         ax.tick_params(colors='white')
         ax.grid(True, color='#ffffff', alpha=0.1)
-        ax.legend(loc='upper right', facecolor='#16161a', edgecolor='white', labelcolor='white')
-        
+        ax.legend(
+            loc='upper right',
+            facecolor='#16161a',
+            edgecolor='white',
+            labelcolor='white')
+
         plt.show()
 
 # 버튼 이벤트 핸들러
+
+
 def on_btn_train_click(b):
     train_gan_steps(50)
     update_gan_dashboard()
+
 
 def on_btn_reset_click(b):
     global G, D, optimizer_G, optimizer_D
@@ -2333,13 +3189,21 @@ def on_btn_reset_click(b):
     optimizer_D = optim.Adam(D.parameters(), lr=0.01)
     update_gan_dashboard()
 
+
 # 위젯 UI 조립
-btn_train = widgets.Button(description="Train 50 Steps", button_style='success', icon='play')
-btn_reset = widgets.Button(description="Reset Weights", button_style='danger', icon='refresh')
+btn_train = widgets.Button(
+    description="Train 50 Steps",
+    button_style='success',
+    icon='play')
+btn_reset = widgets.Button(
+    description="Reset Weights",
+    button_style='danger',
+    icon='refresh')
 btn_train.on_click(on_btn_train_click)
 btn_reset.on_click(on_btn_reset_click)
 
-controls = widgets.HBox([btn_train, btn_reset], layout=widgets.Layout(justify_content='center', gap='15px'))
+controls = widgets.HBox([btn_train, btn_reset], layout=widgets.Layout(
+    justify_content='center', gap='15px'))
 
 title_gan = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #1b5e20, #4caf50); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -2371,10 +3235,12 @@ from IPython.display import display
 
 # 가역 매핑 함수 (Invertible Transformation Map)
 # 2D Normalizing Flow의 결합 레이어(Coupling layer)와 전단(Shearing)을 가상으로 적층
+
+
 def apply_flow(x, step, reverse=False):
     # x: shape (N, 2)
     y = x.copy()
-    
+
     if not reverse:
         # 순방향: Base Distribution -> Target 복잡 분포
         if step >= 1:
@@ -2383,7 +3249,7 @@ def apply_flow(x, step, reverse=False):
         if step >= 2:
             # Step 2: Shearing & Rotation
             theta = np.pi / 4
-            rot_matrix = np.array([[np.cos(theta), -np.sin(theta)], 
+            rot_matrix = np.array([[np.cos(theta), -np.sin(theta)],
                                    [np.sin(theta), np.cos(theta)]])
             y = y @ rot_matrix.T
         if step >= 3:
@@ -2397,54 +3263,73 @@ def apply_flow(x, step, reverse=False):
         if step >= 2:
             # Step 2 역변환
             theta = -np.pi / 4
-            rot_matrix = np.array([[np.cos(theta), -np.sin(theta)], 
+            rot_matrix = np.array([[np.cos(theta), -np.sin(theta)],
                                    [np.sin(theta), np.cos(theta)]])
             y = y @ rot_matrix.T
         if step >= 1:
             # Step 1 역변환
             y[:, 1] = y[:, 1] - 1.2 * np.sin(y[:, 0])
-            
+
     return y
+
 
 # 난수 시드 고정 및 데이터 생성
 np.random.seed(42)
 base_data = np.random.randn(800, 2) * 0.7  # 표준 가우시안 2D 데이터
 
+
 def update_flow_plot(step, direction):
     is_reverse = (direction == 'Inverse (To Gaussian z)')
     transformed = apply_flow(base_data, step, reverse=is_reverse)
-    
+
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.set_facecolor('#1e1e24')
     fig.patch.set_facecolor('#0f0f12')
-    
+
     # 그라디언트 색상 매핑을 위해 반지름 계산
     r = np.sqrt(transformed[:, 0]**2 + transformed[:, 1]**2)
-    scatter = ax.scatter(transformed[:, 0], transformed[:, 1], c=r, cmap='cool', s=20, alpha=0.8, edgecolor='black', linewidth=0.3)
-    
+    scatter = ax.scatter(transformed[:,
+                                     0],
+                         transformed[:,
+                                     1],
+                         c=r,
+                         cmap='cool',
+                         s=20,
+                         alpha=0.8,
+                         edgecolor='black',
+                         linewidth=0.3)
+
     # 텍스트 정보 표시
     mode_text = "Generation Mode (f(z))" if not is_reverse else "Inference Mode (f^-1(x))"
-    ax.text(-4.5, 4.5, f"Mode: {mode_text}\nStep: {step}", color='white', 
+    ax.text(-4.5, 4.5, f"Mode: {mode_text}\nStep: {step}", color='white',
             bbox=dict(facecolor='#2a2a35', alpha=0.8, boxstyle='round,pad=0.5'))
-    
+
     ax.set_xlim(-5, 5)
     ax.set_ylim(-5, 5)
     ax.tick_params(colors='white')
     ax.grid(True, color='#ffffff', alpha=0.08)
-    
-    ax.set_title(f"2D Normalizing Flow Variable Transformation (Step {step})", color='white', fontsize=13, pad=10)
+
+    ax.set_title(
+        f"2D Normalizing Flow Variable Transformation (Step {step})",
+        color='white',
+        fontsize=13,
+        pad=10)
     fig.patch.set_facecolor('#0c0c0e')
     plt.show()
 
+
 # 컨트롤러 배치
-step_slider = widgets.IntSlider(value=0, min=0, max=3, step=1, description='Flow Step:', 
-                               style={'description_width': 'initial'}, layout=widgets.Layout(width='40%'))
-direction_select = widgets.Dropdown(options=['Forward (To Complex x)', 'Inverse (To Gaussian z)'], 
-                                    value='Forward (To Complex x)', description='Flow Dir:', 
+step_slider = widgets.IntSlider(value=0, min=0, max=3, step=1, description='Flow Step:',
+                                style={'description_width': 'initial'}, layout=widgets.Layout(width='40%'))
+direction_select = widgets.Dropdown(options=['Forward (To Complex x)', 'Inverse (To Gaussian z)'],
+                                    value='Forward (To Complex x)', description='Flow Dir:',
                                     style={'description_width': 'initial'}, layout=widgets.Layout(width='45%'))
 
-ui_flow = widgets.HBox([step_slider, direction_select], layout=widgets.Layout(justify_content='center', gap='15px'))
-out_flow = widgets.interactive_output(update_flow_plot, {'step': step_slider, 'direction': direction_select})
+ui_flow = widgets.HBox([step_slider, direction_select], layout=widgets.Layout(
+    justify_content='center', gap='15px'))
+out_flow = widgets.interactive_output(
+    update_flow_plot, {
+        'step': step_slider, 'direction': direction_select})
 
 title_flow = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #0d47a1, #1976d2); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -2477,7 +3362,8 @@ from IPython.display import display
 np.random.seed(7)
 t_vals = np.linspace(0, 2*np.pi, 500)
 x0_x = 16 * np.sin(t_vals)**3
-x0_y = 13 * np.cos(t_vals) - 5*np.cos(2*t_vals) - 2*np.cos(3*t_vals) - np.cos(4*t_vals)
+x0_y = 13 * np.cos(t_vals) - 5*np.cos(2*t_vals) - 2 * \
+    np.cos(3*t_vals) - np.cos(4*t_vals)
 x0 = np.vstack([x0_x, x0_y]).T * 0.15  # 적절한 비율 크기로 정규화
 
 # Diffusion 스텝 매개변수
@@ -2487,6 +3373,8 @@ alphas = 1.0 - betas
 alphas_cumprod = np.cumprod(alphas)
 
 # 임의의 스텝 t에 해당하는 데이터 x_t 생성 (Forward Process)
+
+
 def get_forward_sample(x0, t, noise):
     if t == 0:
         return x0
@@ -2496,38 +3384,42 @@ def get_forward_sample(x0, t, noise):
 
 # 역방향 프로세스 시뮬레이션 (간이 가짜 Denoising 모델 실행)
 # 가짜 신경망: 노이즈 벡터의 크기와 방향을 점차 데이터 원형으로 유도
+
+
 def simulate_denoising(t_target):
     # t=99(완전노이즈)에서 시작하여 t_target까지 거슬러 내려오는 궤적 생성
     noise = np.random.randn(*x0.shape) * 1.5
-    current_x = get_forward_sample(x0, 99, noise) # Start point: x_99
-    
+    current_x = get_forward_sample(x0, 99, noise)  # Start point: x_99
+
     # 99 -> t_target까지 루프
     for step in range(99, t_target - 1, -1):
         if step == 0:
             return x0
         alpha_bar = alphas_cumprod[step-1]
-        
+
         # 가짜 디노이징 모델 연산: 원본 데이터 방향으로 복원 벡터 유도
         # 실제 역방향 확률 샘플링 메커니즘 간이 묘사
         direction_to_orig = x0 - current_x
         lambda_t = 0.08  # 복원 방향 반영비
         random_step_noise = np.random.randn(*x0.shape) * 0.06
-        
+
         # 이전 단계 복원
         current_x = current_x + lambda_t * direction_to_orig + random_step_noise
-        
+
     return current_x
 
 # 시각화 함수
+
+
 def update_diffusion_plot(t, process_mode):
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.set_facecolor('#141416')
     fig.patch.set_facecolor('#0a0a0c')
-    
+
     # 고정 노이즈 생성
     np.random.seed(42)
     static_noise = np.random.randn(*x0.shape) * 1.2
-    
+
     if process_mode == 'Forward (Noising: x0 -> xT)':
         samples = get_forward_sample(x0, t, static_noise)
         title_str = f"Forward Process (Noising Step t = {t})"
@@ -2537,25 +3429,30 @@ def update_diffusion_plot(t, process_mode):
         samples = simulate_denoising(t)
         title_str = f"Reverse Process (Denoising Step t = {t})"
         point_color = '#00e5ff'
-        
-    ax.scatter(samples[:, 0], samples[:, 1], color=point_color, s=25, alpha=0.8, edgecolor='black', linewidth=0.5)
+
+    ax.scatter(samples[:, 0], samples[:, 1], color=point_color,
+               s=25, alpha=0.8, edgecolor='black', linewidth=0.5)
     ax.set_xlim(-4, 4)
     ax.set_ylim(-4, 4)
     ax.tick_params(colors='white')
     ax.grid(True, color='#ffffff', alpha=0.05)
-    
+
     ax.set_title(title_str, color='white', fontsize=14, pad=10)
     plt.show()
 
+
 # 슬라이더 및 드롭다운 생성
-t_slider = widgets.IntSlider(value=0, min=0, max=99, step=1, description='Time Step t:', 
+t_slider = widgets.IntSlider(value=0, min=0, max=99, step=1, description='Time Step t:',
                              style={'description_width': 'initial'}, layout=widgets.Layout(width='45%'))
-mode_select = widgets.Dropdown(options=['Forward (Noising: x0 -> xT)', 'Reverse (Denoising: xT -> x0)'], 
-                               value='Forward (Noising: x0 -> xT)', description='Process:', 
+mode_select = widgets.Dropdown(options=['Forward (Noising: x0 -> xT)', 'Reverse (Denoising: xT -> x0)'],
+                               value='Forward (Noising: x0 -> xT)', description='Process:',
                                style={'description_width': 'initial'}, layout=widgets.Layout(width='45%'))
 
-ui_diff = widgets.HBox([t_slider, mode_select], layout=widgets.Layout(justify_content='center', gap='15px'))
-out_diff = widgets.interactive_output(update_diffusion_plot, {'t': t_slider, 'process_mode': mode_select})
+ui_diff = widgets.HBox([t_slider, mode_select], layout=widgets.Layout(
+    justify_content='center', gap='15px'))
+out_diff = widgets.interactive_output(
+    update_diffusion_plot, {
+        't': t_slider, 'process_mode': mode_select})
 
 title_diff = widgets.HTML("""
 <div style="background: linear-gradient(135deg, #263238, #37474f); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
@@ -2621,39 +3518,41 @@ model_catalogue = {
 }
 
 # 인터랙티브 위젯들
-txt_system = widgets.Textarea(value="You are a senior python developer.", placeholder="System Prompt", 
+txt_system = widgets.Textarea(value="You are a senior python developer.", placeholder="System Prompt",
                               description="System Prompt:", layout=widgets.Layout(width='95%', height='60px'))
-txt_user = widgets.Textarea(value="Write a function to perform fast Fourier transform.", placeholder="User Prompt", 
+txt_user = widgets.Textarea(value="Write a function to perform fast Fourier transform.", placeholder="User Prompt",
                             description="User Prompt:", layout=widgets.Layout(width='95%', height='60px'))
-sel_model = widgets.Dropdown(options=list(model_catalogue.keys()), value='GPT-4o (OpenAI)', 
+sel_model = widgets.Dropdown(options=list(model_catalogue.keys()), value='GPT-4o (OpenAI)',
                              description='Model Option:', layout=widgets.Layout(width='95%'))
-sld_out_len = widgets.IntSlider(value=350, min=50, max=1000, step=50, description='Max Output:', 
+sld_out_len = widgets.IntSlider(value=350, min=50, max=1000, step=50, description='Max Output:',
                                 layout=widgets.Layout(width='95%'))
-btn_mock = widgets.Button(description="Execute API Request", button_style='primary', icon='send', 
-                           layout=widgets.Layout(width='95%', margin='10px 0px'))
+btn_mock = widgets.Button(description="Execute API Request", button_style='primary', icon='send',
+                          layout=widgets.Layout(width='95%', margin='10px 0px'))
 
 out_api = widgets.Output()
+
 
 def run_mock_api(b):
     with out_api:
         out_api.clear_output()
         model_name = sel_model.value
         m_info = model_catalogue[model_name]
-        
+
         # 글자 길이 비례 가상 토큰 수 계산
         sys_tokens = len(txt_system.value.split()) * 1.3
         usr_tokens = len(txt_user.value.split()) * 1.3
         in_tokens = int(sys_tokens + usr_tokens)
         out_tokens = sld_out_len.value
-        
+
         # 요금 계산
         in_cost = (in_tokens / 1_000_000) * m_info["input_cost_per_m"]
         out_cost = (out_tokens / 1_000_000) * m_info["output_cost_per_m"]
         total_cost = in_cost + out_cost
-        
+
         # 가상 레이턴시 생성
-        calc_latency = m_info["base_latency"] + (out_tokens * m_info["latency_per_token"])
-        
+        calc_latency = m_info["base_latency"] + \
+            (out_tokens * m_info["latency_per_token"])
+
         # 가상 API JSON 리퀘스트 페이로드
         req_payload = {
             "model": model_name.split()[0].lower(),
@@ -2664,7 +3563,7 @@ def run_mock_api(b):
             "temperature": 0.7,
             "max_tokens": out_tokens
         }
-        
+
         # 생각 고리 출력 여부 결정
         reasoning_html = ""
         if m_info["reasoning"]:
@@ -2679,14 +3578,14 @@ def run_mock_api(b):
                 </ul>
             </div>
             """
-            
+
         display_html = f"""
         <div style="background-color: #1e1e2f; padding: 20px; border-radius: 8px; border: 1px solid #3d3d5c; font-family: 'Consolas', monospace; color: #f8f8f2;">
             <div style="border-bottom: 2px solid #3d3d5c; padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between;">
                 <span style="color: #50fa7b; font-weight: bold;">⚡ API Status: 200 OK</span>
                 <span style="color: #8be9fd;">Latency: {calc_latency:.2f}s</span>
             </div>
-            
+
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 13px; color: #f8f8f2;">
                 <tr style="border-bottom: 1px solid #282a36;">
                     <td style="padding: 5px; font-weight: bold; color: #ff79c6;">Selected Model</td>
@@ -2727,6 +3626,7 @@ def run_mock_api(b):
         </div>
         """
         display(HTML(display_html))
+
 
 btn_mock.on_click(run_mock_api)
 
@@ -2782,12 +3682,13 @@ model = None
 tokenizer = None
 
 # UI 구성요소
-txt_input_llm = widgets.Text(value="Explain what a neural network is in 2 sentences.", 
-                             placeholder="Type query to local LLM...", description="Prompt:", 
+txt_input_llm = widgets.Text(value="Explain what a neural network is in 2 sentences.",
+                             placeholder="Type query to local LLM...", description="Prompt:",
                              layout=widgets.Layout(width='80%'))
 btn_generate_llm = widgets.Button(description="Local Generate", button_style='success', icon='cogs',
                                   layout=widgets.Layout(width='18%'))
 out_local_llm = widgets.Output()
+
 
 def load_model_if_needed():
     global model, tokenizer
@@ -2796,35 +3697,40 @@ def load_model_if_needed():
         device = "cuda" if torch.cuda.is_available() else "cpu"
         # 토크나이저 및 모델 다운로드 & 캐싱
         tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-        model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.float32)
+        model = AutoModelForCausalLM.from_pretrained(
+            MODEL_ID, torch_dtype=torch.float32)
         model.to(device)
     return model, tokenizer
+
 
 def run_local_generation(b):
     with out_local_llm:
         out_local_llm.clear_output()
         display(HTML("<p style='color: #ffb74d;'>⏳ Loading weight files & setting up model pipeline (Wait for a moment)...</p>"))
-        
+
         t_start_load = time.time()
         try:
             local_model, local_tokenizer = load_model_if_needed()
             load_duration = time.time() - t_start_load
-            
+
             device = "cuda" if torch.cuda.is_available() else "cpu"
             prompt = txt_input_llm.value
-            
+
             # 대화 포맷 구조 적용 (Qwen Instruct 형식)
             messages = [{"role": "user", "content": prompt}]
-            text = local_tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-            
+            text = local_tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True)
+
             # 입력 토큰화
-            model_inputs = local_tokenizer([text], return_tensors="pt").to(device)
+            model_inputs = local_tokenizer(
+                [text], return_tensors="pt").to(device)
             input_length = model_inputs.input_ids.shape[1]
-            
+
             # 텍스트 실시간 추론 진행
             out_local_llm.clear_output()
-            display(HTML("<p style='color: #00e5ff;'>⚙️ Local CPU/GPU processing generation query...</p>"))
-            
+            display(
+                HTML("<p style='color: #00e5ff;'>⚙️ Local CPU/GPU processing generation query...</p>"))
+
             t_gen_start = time.time()
             generated_ids = local_model.generate(
                 **model_inputs,
@@ -2834,17 +3740,18 @@ def run_local_generation(b):
                 pad_token_id=local_tokenizer.eos_token_id
             )
             gen_duration = time.time() - t_gen_start
-            
+
             # 출력 토큰 복원
             generated_ids = [
                 output_ids[len(input_ids):] for input_ids, output_ids in zip(model_inputs.input_ids, generated_ids)
             ]
-            response = local_tokenizer.batch_decode(generated_ids, skip_special_tokens=True)[0]
-            
+            response = local_tokenizer.batch_decode(
+                generated_ids, skip_special_tokens=True)[0]
+
             # 생성 지표 계산
             tokens_generated = len(generated_ids[0])
             tps = tokens_generated / gen_duration if gen_duration > 0 else 0
-            
+
             # 아름다운 리소스 카드 생성
             report_html = f"""
             <div style="background-color: #171821; padding: 18px; border-radius: 8px; border: 1.5px solid #00c853; font-family: sans-serif; color: #ffffff;">
@@ -2854,7 +3761,7 @@ def run_local_generation(b):
                 </div>
                 <div style="margin-bottom: 12px; font-size: 13px; line-height: 1.5;">
                     <strong style="color: #8be9fd;">Prompt:</strong> {prompt}<br/>
-                    <strong style="color: #ff79c6;">Generated Text:</strong> 
+                    <strong style="color: #ff79c6;">Generated Text:</strong>
                     <p style="background-color: #0e0f14; padding: 12px; border-radius: 5px; margin: 5px 0; color: #f8f8f2; border: 1px solid #252839; white-space: pre-wrap;">{response}</p>
                 </div>
                 <div style="display: flex; gap: 20px; font-size: 11px; color: #a9b7c6;">
@@ -2865,15 +3772,20 @@ def run_local_generation(b):
             </div>
             """
             display(HTML(report_html))
-            
+
         except Exception as e:
-            display(HTML(f"<p style='color: #ff5252;'>❌ Error occurred during local inference: {str(e)}</p>"))
+            display(
+                HTML(
+                    f"<p style='color: #ff5252;'>❌ Error occurred during local inference: {
+                        str(e)}</p>"))
+
 
 btn_generate_llm.on_click(run_local_generation)
 
 # 레이아웃 조립
 ui_local_llm = widgets.VBox([
-    widgets.HBox([txt_input_llm, btn_generate_llm], layout=widgets.Layout(width='98%', justify_content='space-between')),
+    widgets.HBox([txt_input_llm, btn_generate_llm], layout=widgets.Layout(
+        width='98%', justify_content='space-between')),
     out_local_llm
 ], layout=widgets.Layout(border='2px solid #00c853', border_radius='8px', padding='10px', background='#101a12'))
 
@@ -2923,51 +3835,55 @@ corpus_db = [
 ]
 
 # 코사인 유사도 연산을 위한 초간단 Bag-of-Words(BoW) 생성 함수
+
+
 def calculate_bow_cosine(query, doc_text):
     # 특수문자 제거 및 토큰화
     q_words = set(query.lower().replace("?", "").replace(".", "").split())
     d_words = set(doc_text.lower().replace(".", "").replace(",", "").split())
-    
+
     vocab = list(q_words.union(d_words))
     if not vocab:
         return 0.0
-    
+
     # 빈도 벡터 생성
     q_vector = np.array([1 if token in q_words else 0 for token in vocab])
     d_vector = np.array([1 if token in d_words else 0 for token in vocab])
-    
+
     # 코사인 유사도 = (A dot B) / (||A|| * ||B||)
     dot_val = np.dot(q_vector, d_vector)
     norm_q = np.linalg.norm(q_vector)
     norm_d = np.linalg.norm(d_vector)
-    
+
     if norm_q == 0 or norm_d == 0:
         return 0.0
     return dot_val / (norm_q * norm_d)
 
+
 # UI 구성요소
-txt_query = widgets.Text(value="학익진 전술은 이순신 장군이 어떻게 사용했어?", 
-                         placeholder="질문을 입력하세요...", description="질의 입력:", 
+txt_query = widgets.Text(value="학익진 전술은 이순신 장군이 어떻게 사용했어?",
+                         placeholder="질문을 입력하세요...", description="질의 입력:",
                          layout=widgets.Layout(width='80%'))
-btn_rag = widgets.Button(description="RAG Pipeline Run", button_style='info', icon='search', 
+btn_rag = widgets.Button(description="RAG Pipeline Run", button_style='info', icon='search',
                          layout=widgets.Layout(width='18%'))
 out_rag = widgets.Output()
+
 
 def execute_rag_pipeline(b):
     with out_rag:
         out_rag.clear_output()
         query = txt_query.value
-        
+
         # 1. Retrieval (검색 단계)
         similarities = []
         for doc in corpus_db:
             sim = calculate_bow_cosine(query, doc["content"])
             similarities.append((sim, doc))
-            
+
         # 유사도 정렬
         similarities.sort(key=lambda x: x[0], reverse=True)
         top_sim, top_doc = similarities[0]
-        
+
         # 2. Augmentation (프롬프트 합성 단계)
         rag_prompt = f"""[System Context]
 아래 제공된 [참고 문서]의 팩트 및 정보에만 근거하여 사용자 질문에 정직하게 한국어로 답하십시오. 참고 문서에 없는 가짜 지식을 날조해서 답변해선 안 됩니다.
@@ -2986,12 +3902,13 @@ def execute_rag_pipeline(b):
         global model, tokenizer
         response_text = ""
         used_local_llm = False
-        
+
         if model is not None and tokenizer is not None:
             try:
                 device = "cuda" if torch.cuda.is_available() else "cpu"
-                inputs = tokenizer([rag_prompt], return_tensors="pt").to(device)
-                
+                inputs = tokenizer(
+                    [rag_prompt], return_tensors="pt").to(device)
+
                 with torch.no_grad():
                     generated_ids = model.generate(
                         **inputs,
@@ -3000,19 +3917,24 @@ def execute_rag_pipeline(b):
                         pad_token_id=tokenizer.eos_token_id
                     )
                 # 프롬프트 부분 슬라이싱
-                generated_ids = [out_ids[len(in_ids):] for in_ids, out_ids in zip(inputs.input_ids, generated_ids)]
-                response_text = tokenizer.batch_decode(generated_ids, skip_special_tokens=True)[0]
+                generated_ids = [out_ids[len(in_ids):] for in_ids, out_ids in zip(
+                    inputs.input_ids, generated_ids)]
+                response_text = tokenizer.batch_decode(
+                    generated_ids, skip_special_tokens=True)[0]
                 used_local_llm = True
             except Exception:
                 pass
-                
+
         if not used_local_llm:
             # Fallback Mock RAG Generation: 코사인 유사도 매칭이 잘 된 경우 해당 내용 요약 텍스트 공급
             if top_sim > 0.1:
-                response_text = f"[Fallback Answer - Vector DB Match Ratio {top_sim*100:.1f}%] {top_doc['content']} 따라서 질문하신 내용에 따르면, 해당 아키텍처나 인물의 핵심 팩트는 검색 결과에 기재된 바와 같습니다."
+                response_text = f"[Fallback Answer - Vector DB Match Ratio {
+                    top_sim *
+                    100:.1f}%] {
+                    top_doc['content']} 따라서 질문하신 내용에 따르면, 해당 아키텍처나 인물의 핵심 팩트는 검색 결과에 기재된 바와 같습니다."
             else:
                 response_text = "[Fallback Answer] 매칭되는 지식 베이스가 부족하여 정확한 답변을 유도하지 못했습니다. (환각 방지 팩트체크 위반 경고)"
-                
+
         # 리포팅 UI 렌더링
         rag_report_html = f"""
         <div style="background-color: #0f172a; padding: 20px; border-radius: 8px; border: 1.5px solid #06b6d4; font-family: sans-serif; color: #ffffff; line-height: 1.6;">
@@ -3020,7 +3942,7 @@ def execute_rag_pipeline(b):
                 <span style="color: #06b6d4; font-weight: bold; font-size: 15px;">🔍 Step 1: Retrieval Vector Matcher</span>
                 <span style="color: #38bdf8; font-size: 12px;">Top 1 Similarity Score: {top_sim:.3f}</span>
             </div>
-            
+
             <div style="background-color: #1e293b; padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 13px;">
                 <strong style="color: #38bdf8;">[Selected Knowledge Base Document]</strong><br/>
                 <span style="font-weight: bold; color: #e2e8f0;">{top_doc['topic']}</span> - {top_doc['content']}
@@ -3043,11 +3965,13 @@ def execute_rag_pipeline(b):
         """
         display(HTML(rag_report_html))
 
+
 btn_rag.on_click(execute_rag_pipeline)
 
 # 레이아웃 구성
 ui_rag = widgets.VBox([
-    widgets.HBox([txt_query, btn_rag], layout=widgets.Layout(width='98%', justify_content='space-between')),
+    widgets.HBox([txt_query, btn_rag], layout=widgets.Layout(
+        width='98%', justify_content='space-between')),
     out_rag
 ], layout=widgets.Layout(border='2px solid #06b6d4', border_radius='8px', padding='10px', background='#09141f'))
 

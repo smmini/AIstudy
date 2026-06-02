@@ -1,0 +1,24 @@
+{
+  "models": {
+    "GPT-4o": {
+      "desc": "OpenAI의 최신 플래그십 멀티모달 모델. 압도적인 추론 능력과 처리 속도. (유료/API)",
+      "badge": "OpenAI",
+      "color": "#10a37f"
+    },
+    "Claude 3.5 Sonnet": {
+      "desc": "Anthropic의 주력 모델. 탁월한 코딩 능력과 빠르고 자연스러운 뉘앙스. (유료/API)",
+      "badge": "Anthropic",
+      "color": "#d97757"
+    },
+    "Gemini 1.5 Pro": {
+      "desc": "Google의 플래그십 모델. 최대 200만 토큰의 거대한 컨텍스트 윈도우. (유료/API)",
+      "badge": "Google",
+      "color": "#4285f4"
+    }
+  },
+  "responses": [
+    "[Mock API] 안녕하세요! 저는 {model}입니다. 어떤 도움이 필요하신가요?",
+    "[Mock API] {model} 응답: 요청하신 사항을 분석하여 최적의 답변을 생성합니다.",
+    "[Mock API] 질문 감사합니다. {model}이(가) 보유한 방대한 지식을 바탕으로 답변드립니다."
+  ]
+}

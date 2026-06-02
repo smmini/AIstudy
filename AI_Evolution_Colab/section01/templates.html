@@ -1,0 +1,23 @@
+<!-- Section 01: 튜링 테스트 챗봇 HTML 템플릿 -->
+<!-- chat_container: 메인 채팅 컨테이너 -->
+<div class="chat-container">
+    <div class="chat-header">
+        💬 Turing Test Imitation Game Chatbot
+    </div>
+    <div class="chat-body">
+        {chat_messages}
+    </div>
+</div>
+
+<!-- TEMPLATE: empty_state -->
+<div class="chat-empty">
+    <strong>대화를 시작해보세요!</strong><br>
+    아래 입력창에 텍스트를 적고 엔터 또는 전송을 클릭하세요.<br>
+    <span style="font-size: 0.85em; color: #64748b;">(예시 키워드: 안녕, 이름, 생각, 튜링)</span>
+</div>
+
+<!-- TEMPLATE: bubble_user -->
+<div class="bubble-user">{msg}</div>
+
+<!-- TEMPLATE: bubble_bot -->
+<div class="bubble-bot">{msg}</div>

@@ -1,0 +1,34 @@
+{
+  "rules": [
+    {
+      "conditions": ["발열", "기침", "인후통"],
+      "diagnosis": "급성 상기도 감염 (감기)",
+      "prescription": "충분한 휴식, 수분 섭취 및 필요 시 해열진통제 복용을 권장합니다.",
+      "severity": "mild"
+    },
+    {
+      "conditions": ["고열", "기침", "근육통", "오한"],
+      "diagnosis": "인플루엔자 (독감)",
+      "prescription": "유전자 검사 또는 신속항원검사를 권장하며, 필요 시 타미플루 등 항바이러스제 처방이 필요합니다.",
+      "severity": "moderate"
+    },
+    {
+      "conditions": ["복통", "구토", "설사"],
+      "diagnosis": "급성 위장염 (식중독)",
+      "prescription": "탈수 예방을 위한 이온음료 섭취와 자극적인 음식을 피하고 증상 지속 시 내과 방문을 권장합니다.",
+      "severity": "moderate"
+    },
+    {
+      "conditions": ["복통", "고열", "우하복부 압통"],
+      "diagnosis": "급성 맹장염 (충수염 의심)",
+      "prescription": "복부 초음파 또는 CT 촬영이 시급하며, 수술적 치료가 필요할 수 있으니 즉시 응급실 방문을 권장합니다.",
+      "severity": "critical"
+    }
+  ],
+  "symptom_options": ["발열", "고열", "기침", "인후통", "근육통", "오한", "복통", "구토", "설사", "우하복부 압통"],
+  "severity_colors": {
+    "mild": {"bg": "#f0fdf4", "border": "#bbf7d0", "text": "#166534", "badge": "#22c55e"},
+    "moderate": {"bg": "#fffbeb", "border": "#fde68a", "text": "#92400e", "badge": "#f59e0b"},
+    "critical": {"bg": "#fef2f2", "border": "#fecaca", "text": "#991b1b", "badge": "#ef4444"}
+  }
+}

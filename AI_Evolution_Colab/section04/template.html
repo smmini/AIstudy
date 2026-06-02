@@ -1,0 +1,14 @@
+<!-- Section 04: 회귀 예측 결과 카드 템플릿 -->
+<div class="regression-container">
+    <div class="regression-info">
+        <div>
+            <span class="regression-formula-label">모델 추정 관계식</span>
+            <div class="regression-formula"><strong>Y = {w:.2f} * X + {b:.2f}</strong></div>
+        </div>
+        <div style="text-align: right;">
+            <span class="regression-score-label">예측 예상 시험 점수</span>
+            <div class="regression-score-value">{y_pred:.1f} 점</div>
+        </div>
+    </div>
+    {chart_html}
+</div>

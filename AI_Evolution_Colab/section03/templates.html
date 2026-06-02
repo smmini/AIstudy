@@ -1,0 +1,69 @@
+<!-- Section 03: 전문가 시스템 HTML 템플릿 -->
+
+<!-- TEMPLATE: inference_header -->
+<div class="mycin-container">
+    <div class="mycin-header">
+        🧠 MYCIN Inference Engine - 추론 추적 로그
+    </div>
+    <div class="mycin-log">
+        {log_content}
+    </div>
+    {diagnosis_card}
+</div>
+
+<!-- TEMPLATE: diagnosis_card -->
+<div class="mycin-diagnosis" style="background-color: {bg}; border-left: 5px solid {badge}; color: {text};">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h4>🏥 {diagnosis}</h4>
+        <span class="mycin-badge" style="background-color: {badge};">{severity_upper}</span>
+    </div>
+    <p><strong>추천 처방:</strong> {prescription}</p>
+    <div class="mycin-disclaimer" style="border-top: 1px solid {border};">
+        * 본 진단은 기호주의 AI(규칙 기반 전문가 시스템) 규칙 대조를 통한 간이 모의 결과입니다.
+    </div>
+</div>
+
+<!-- TEMPLATE: diagnosis_fail -->
+<div style="background-color: #f1f5f9; border-left: 5px solid #64748b; padding: 20px; color: #334155;">
+    <h4 style="margin: 0 0 8px 0; font-size: 1.1em; font-weight: 700;">⚠️ 진단 불가</h4>
+    <p style="margin: 0; font-size: 0.95em;">{error_msg}</p>
+</div>
+
+<!-- TEMPLATE: deduction_success -->
+<div class="deduction-result-success">
+    <div style="color: #166534; font-weight: bold; font-size: 1.05em;">
+        ✅ 연역적 논리 추론 성공!
+    </div>
+    <div style="margin: 12px 0; font-size: 0.95em; color: #1e293b;">
+        <strong>추론 체인 경로:</strong> {chain_visual}
+    </div>
+    <div style="font-size: 0.9em; color: #15803d; line-height: 1.5;">
+        &bull; 지식 베이스의 사실들에 근거하여, <strong>"{subject}"은(는) "{target}"이(가) 참(True)</strong>임이 연역적으로 증명되었습니다.
+    </div>
+</div>
+
+<!-- TEMPLATE: deduction_blocked -->
+<div class="deduction-result-blocked">
+    <div style="color: #991b1b; font-weight: bold; font-size: 1.05em;">
+        🚫 논리적 모순 감지 (추론 차단)
+    </div>
+    <div style="margin: 12px 0; font-size: 0.95em; color: #1e293b;">
+        <strong>탐색 시도 경로:</strong> {chain_visual} &rarr; <span class="chain-node-blocked">{target} (차단됨)</span>
+    </div>
+    <div style="font-size: 0.9em; color: #b91c1c; line-height: 1.5;">
+        &bull; <strong>"{subject}"은(는) "{target}"이(가) 될 수 없습니다.</strong> 지식 베이스 내 예외 차단 규칙에 의해 연역적 추론이 명시적으로 제한되었습니다.
+    </div>
+</div>
+
+<!-- TEMPLATE: deduction_fail -->
+<div class="deduction-result-fail">
+    <div style="color: #475569; font-weight: bold; font-size: 1.05em;">
+        ❓ 논리 규칙 단절 (증명 불가)
+    </div>
+    <div style="margin: 12px 0; font-size: 0.95em; color: #1e293b;">
+        <strong>탐색 실패 지점:</strong> {chain_visual} &slarr; (규칙 부재)
+    </div>
+    <div style="font-size: 0.9em; color: #475569; line-height: 1.5;">
+        &bull; 현재 지식 베이스상에서 <strong>"{subject}"와(과) "{target}" 사이의 연결 고리를 도출할 수 없습니다.</strong> 규칙이 결여되었거나 상식 추론의 단절 한계에 도달했습니다.
+    </div>
+</div>
