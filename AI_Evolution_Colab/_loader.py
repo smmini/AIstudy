@@ -17,7 +17,10 @@ def set_base_path(path):
 
 def _resolve(section, filename):
     """섹션 번호와 파일명으로 전체 경로를 조립합니다."""
-    section_dir = f"section{section:02d}" if isinstance(section, int) else section
+    if isinstance(section, int) or (isinstance(section, str) and section.isdigit()):
+        section_dir = f"section{int(section):02d}"
+    else:
+        section_dir = str(section)
     return os.path.join(BASE_PATH, section_dir, filename)
 
 

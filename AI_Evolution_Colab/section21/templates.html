@@ -1,15 +1,32 @@
-<!-- Section 21: 오픈 가중치 로컬 LLM 타이틀 배너 -->
-<div style="background: linear-gradient(135deg, #e65100, #ff9800); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
-    <h3 style="color: white; margin: 0; font-family: 'Helvetica Neue', sans-serif;">Open-Weight Local LLM (Hugging Face)</h3>
-    <p style="color: #ffe0b2; margin: 5px 0 0 0; font-size: 13px;">Llama, Mistral, Qwen 등 누구나 무료로 다운로드하여 내 컴퓨터/서버에서 실행할 수 있는 오픈 가중치 생태계를 확인합니다.</p>
+<!-- TEMPLATE: loading_weight -->
+<p style='color: #ffb74d;'>⏳ Loading weight files & setting up model pipeline (Wait for a moment)...</p>
+
+<!-- TEMPLATE: processing_query -->
+<p style='color: #00e5ff;'>⚙️ Local CPU/GPU processing generation query...</p>
+
+<!-- TEMPLATE: report_html -->
+<div style="background-color: #171821; padding: 18px; border-radius: 8px; border: 1.5px solid #00c853; font-family: sans-serif; color: #ffffff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c3e50; padding-bottom: 8px; margin-bottom: 12px;">
+        <h4 style="color: #00e676; margin: 0;">🌐 Qwen2.5-0.5B-Instruct Local Inference Report</h4>
+        <span style="font-size: 11px; background-color: #2e7d32; padding: 3px 8px; border-radius: 12px; color: white;">Device: {device}</span>
+    </div>
+    <div style="margin-bottom: 12px; font-size: 13px; line-height: 1.5;">
+        <strong style="color: #8be9fd;">Prompt:</strong> {prompt}<br/>
+        <strong style="color: #ff79c6;">Generated Text:</strong>
+        <p style="background-color: #0e0f14; padding: 12px; border-radius: 5px; margin: 5px 0; color: #f8f8f2; border: 1px solid #252839; white-space: pre-wrap;">{response}</p>
+    </div>
+    <div style="display: flex; gap: 20px; font-size: 11px; color: #a9b7c6;">
+        <span>⏱️ Setup Time: {load_duration:.2f}s (first-time cached)</span>
+        <span>⚡ Generation Speed: {tps:.1f} tokens/s</span>
+        <span>🔢 Output: {tokens_generated} tokens</span>
+    </div>
 </div>
 
-<!-- TEMPLATE: local_llm_info -->
-<div style="background-color: #fff8e1; border: 1px solid #ffe082; padding: 20px; border-radius: 8px; margin-bottom: 15px; font-family: sans-serif;">
-    <h4 style="color: #f57f17; margin-top: 0;">💻 로컬 LLM 실행 안내</h4>
-    <p style="color: #5d4037; font-size: 0.95em; line-height: 1.5;">
-        오픈 가중치 모델(예: <strong>Qwen/Qwen2.5-0.5B</strong>)은 <code>transformers</code> 라이브러리를 통해 직접 로드하여 추론할 수 있습니다. 
-        <br><br>
-        실제 Colab 환경에서는 VRAM 용량에 따라 모델 크기에 제약이 있으므로, 본 예제에서는 메모리 요구량이 적은 초경량(0.5B) 모델을 사용하여 로컬 생성 과정을 실습합니다.
-    </p>
+<!-- TEMPLATE: error_msg -->
+<p style='color: #ff5252;'>❌ Error occurred during local inference: {error}</p>
+
+<!-- TEMPLATE: title_local_llm -->
+<div style="background: linear-gradient(135deg, #1b5e20, #00c853); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: 'Helvetica Neue', sans-serif;">Open-Weights Local LLM Playground</h3>
+    <p style="color: #e8f5e9; margin: 5px 0 0 0; font-size: 13px;">경량 Qwen2.5-0.5B 가중치를 가져와 다운타임이나 API 외부 연동 없이 본인의 CPU 장치로 독자 실행합니다.</p>
 </div>

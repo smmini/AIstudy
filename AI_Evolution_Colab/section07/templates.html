@@ -1,11 +1,21 @@
-<!-- Section 07: K-Means 수렴 상태 메시지 템플릿 -->
+<!-- TEMPLATE: main -->
+<div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 5px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+    {chart_html}
+    {status_msg}
+</div>
 
-<!-- TEMPLATE: converged -->
+<!-- TEMPLATE: converge_msg -->
 <div style="background-color:#dbeafe; border-left:4px solid #1e40af; padding:10px; color:#1e40af; font-size:0.85em; margin-top:10px; font-weight:bold;">
     🎉 K-Means 수렴 완료! 더 이상 중심점과 배정이 변하지 않습니다.
 </div>
 
-<!-- TEMPLATE: in_progress -->
+<!-- TEMPLATE: processing_msg -->
 <div style="color:#64748b; font-size:0.85em; margin-top:10px; font-style:italic;">
     중심점과 할당이 움직이고 있습니다. [다음 수렴 단계 진행]을 계속 눌러보세요.
 </div>
+
+<!-- TEMPLATE: section_title -->
+<h4 style='color: #1e3a8a;'>🧩 K-평균 군집화 자율 학습 (K 값을 정하고 단계별 수렴을 진행하세요)</h4>
+
+<!-- TEMPLATE: img_html -->
+<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />

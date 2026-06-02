@@ -1,11 +1,21 @@
-<!-- Section 06: SVM 초매개변수 안내 메시지 템플릿 -->
+<!-- TEMPLATE: main -->
+<div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+    {chart_html}
+    {info_msg}
+</div>
 
-<!-- TEMPLATE: c_high_warning -->
+<!-- TEMPLATE: hard_margin_warn -->
 <div style="background-color:#fef2f2; border-left:4px solid #ef4444; padding:10px; color:#991b1b; font-size:0.85em; margin-top:10px;">
     ⚠️ <strong>C 값 매우 큼:</strong> 오차를 거의 허용하지 않는 하드 마진(Hard Margin)에 가까워져 복잡한 결정 경계를 생성하지만, 과적합 위험이 있습니다.
 </div>
 
-<!-- TEMPLATE: c_low_info -->
+<!-- TEMPLATE: soft_margin_warn -->
 <div style="background-color:#eff6ff; border-left:4px solid #3b82f6; padding:10px; color:#1d4ed8; font-size:0.85em; margin-top:10px;">
     ℹ️ <strong>C 값 매우 작음:</strong> 오차를 너그럽게 허용하는 소프트 마진(Soft Margin)으로, 결정 경계가 단순해지고 더 많은 마진 위반 데이터가 허용됩니다.
 </div>
+
+<!-- TEMPLATE: section_title -->
+<h4 style='color: #1e3a8a;'>⚡ SVM 초매개변수 대시보드 (C와 Gamma 조절에 따른 서포트 벡터 변화 관찰)</h4>
+
+<!-- TEMPLATE: img_html -->
+<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />

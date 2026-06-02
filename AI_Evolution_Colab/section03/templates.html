@@ -67,3 +67,44 @@
         &bull; 현재 지식 베이스상에서 <strong>"{subject}"와(과) "{target}" 사이의 연결 고리를 도출할 수 없습니다.</strong> 규칙이 결여되었거나 상식 추론의 단절 한계에 도달했습니다.
     </div>
 </div>
+
+<!-- TEMPLATE: diagnose_loading -->
+<div>⏳ <strong>전문가 시스템 지식베이스 탐색 중...</strong></div>
+
+<!-- TEMPLATE: section_title -->
+<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🩺 전문가 진단 테스트 (증상을 여러 개 선택해 보세요)</h4>
+
+<!-- TEMPLATE: rule_list_container -->
+<div style="font-family: sans-serif; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; max-height: 180px; overflow-y: auto;">
+    <strong style="color: #334155; font-size: 0.9em;">📚 현재 지식베이스 규칙 (IF A THEN B):</strong>
+    <ul style="margin: 8px 0 0 0; padding-left: 20px; font-size: 0.85em; color: #475569; line-height: 1.5;">
+{items}
+    </ul>
+</div>
+
+<!-- TEMPLATE: rule_list_item -->
+<li><strong>{k}</strong> &rarr; <strong>{v}</strong>{is_neg}</li>
+
+<!-- TEMPLATE: error_msg -->
+<div style='color: #ef4444;'>주어와 속성을 입력하세요.</div>
+
+<!-- TEMPLATE: infer_loading -->
+<div>🔄 추론 체인 탐색 중...</div>
+
+<!-- TEMPLATE: chain_node -->
+<span style='background-color:#e0f2fe; padding:2px 8px; border-radius:4px; font-weight:bold; color:#0369a1;'>{node}</span>
+
+<!-- TEMPLATE: blocked_node -->
+<span style='background-color:#fee2e2; padding:2px 8px; border-radius:4px; font-weight:bold; color:#b91c1c;'>{node} (차단됨)</span>
+
+<!-- TEMPLATE: deduction_section_title -->
+<h4 style='color: #1e3a8a; margin-bottom: 5px;'>🌳 동적 연역 추론 엔진 시뮬레이터 (규칙을 추가하고 추론을 돌려보세요)</h4>
+
+<!-- TEMPLATE: deduction_step1 -->
+<strong style='font-size:0.85em; color:#475569;'>➕ 1. 새 논리 규칙 정의 (예: 그리스인 &rarr; 인간):</strong>
+
+<!-- TEMPLATE: deduction_step2 -->
+<strong style='font-size:0.85em; color:#475569;'>🔎 2. 지식 베이스 기반 연역 추론 검증 (예: 펭귄 &rarr; 비행가능):</strong>
+
+<!-- TEMPLATE: log_step -->
+<div class='mycin-log-step'>{s}</div>
