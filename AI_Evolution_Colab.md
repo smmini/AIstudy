@@ -670,75 +670,475 @@ display(infer_output)
 
 ---
 
-## Section 6: 전통적 기계 학습 (Traditional Machine Learning)
+## Section 4: 전통적 기계 학습 (1) - 선형 및 로지스틱 회귀 (Linear & Logistic Regression)
 
-> **💡 핵심 요약:** 명시적 지식 입력 방식에서 탈피하여 데이터의 통계적 학습(지도/비지도)을 유도하는 패러다임 도입. 다양한 수학적·통계적 기법을 기반으로 선형 분류, 의사결정 나무, 서포트 벡터 머신(SVM), K-평균 군집화 등의 모델이 발전했으나, 사람이 직접 유의미한 특징을 정의해야 하는 한계가 존재함.
+> **💡 핵심 요약:** 데이터의 피처들을 선형적으로 결합하여 예측/분류를 수행하는 모델. 고전적 통계 기반의 빠르고 정량적인 예측을 가능하게 했으나, 데이터가 복잡한 비선형 관계를 가질 때 표현력의 큰 한계를 보임.
 
-* **6.1 선형 및 로지스틱 회귀 (Linear & Logistic Regression)**
-  * **개념 및 등장 배경:** 입력 피처들의 선형 결합을 사용하여 종속 변수를 예측하는 기법으로, 연속적인 수치를 예측하는 선형 회귀와 분류 확률을 예측하는 로지스틱 회귀가 대표적임.
-  * **이전 한계 극복 방법:** 데이터를 수치적 관계식으로 정량화하여 복잡한 규칙 처리 장치 없이도 고차원 입력 데이터에 대해 연속성 있는 추론과 빠른 학습/예측을 가능하게 함.
-  * **해당 모델의 한계점:** 관계가 비선형적이거나 변수 간 상호작용이 복잡할 때 예측 성능이 크게 저하되며, 데이터 분포가 왜곡되거나 이상치(Outlier)에 민감하게 반응함.
-* **6.2 의사결정 나무 및 랜덤 포레스트 (Decision Tree & Random Forest)**
-  * **개념 및 등장 배경:** 특정 기준에 따라 데이터 영역을 순차적으로 분할해 나가는 스무고개 형태의 결정 트리(Decision Tree)와, 다수의 나무 모델을 결합하는 앙상블 기법(Random Forest).
-  * **이전 한계 극복 방법:** 데이터 전처리가 용이하고 비선형 관계를 유연하게 표현할 수 있으며, 다수의 모델을 결합하여 단일 의사결정 나무의 과적합(Overfitting) 문제를 획기적으로 방지함.
-  * **해당 모델의 한계점:** 트리의 깊이가 깊어질수록 리소스 소모가 크며, 여전히 이미지, 텍스트와 같이 그리드 또는 시퀀스로 이루어진 고밀도 다차원 데이터를 효율적으로 부호화하기 어려움.
-* **6.3 서포트 벡터 머신 (Support Vector Machine, SVM)**
-  * **개념 및 등장 배경:** 클래스 간의 경계선(초평면)과 가장 가까운 데이터 포인트(Support Vector) 사이의 거리(Margin)를 최대화하여 결정 경계를 긋는 강력한 지도학습 모델.
-  * **이전 한계 극복 방법:** 커널 트릭(Kernel Trick)을 적용해 저차원 데이터를 고차원 특징 공간으로 사상함으로써, 복잡하고 분할하기 까다로운 비선형 패턴도 정밀하게 분류함.
-  * **해당 모델의 한계점:** 대용량 데이터셋에서 학습 연산 속도가 매우 느리며, 노이즈가 많거나 데이터가 겹치는 영역이 클 때 커널과 초매개변수(Hyperparameter) 튜닝의 난이도가 높음.
-* **6.4 K-평균 군집화 (K-Means Clustering)**
-  * **개념 및 등장 배경:** 사전 정의된 군집 수(K)에 맞추어 레이블이 지정되지 않은 데이터 포인트들을 유사한 그룹으로 자율 분류하는 대표적인 비지도 학습 알고리즘.
-  * **이전 한계 극복 방법:** 정답 데이터(Label) 구축 비용이 많이 드는 환경에서도, 데이터 간의 수학적 거리만을 기반으로 자율적으로 유사 그룹군(Cluster)을 도출함.
-  * **해당 모델의 한계점:** 사전에 군집 개수 K를 수동으로 설정해야 하고 초기 중심점 위치에 매우 민감하며, 원형이나 타원형이 아닌 복잡한 기하학적 형태의 군집 분리에는 한계가 존재함.
+* **4.1 모델 개념 및 수학적 기반:**
+  * **선형 회귀 (Linear Regression):** 종속 변수 $Y$와 독립 변수 $X$ 사이의 관계를 선형 결합($Y = wX + b$)으로 모델링하여 최적의 가중치($w$)와 편향($b$)을 학습.
+  * **로지스틱 회귀 (Logistic Regression):** 선형 결합의 결과를 시그모이드(Sigmoid) 함수를 통해 $0$과 $1$ 사이의 확률 값으로 매핑하여 이진 분류를 수행.
+* **4.2 이전 한계 극복:**
+  * 수작업으로 지식과 규칙을 일일이 정의하던 전문가 시스템에서 벗어나, 데이터로부터 손실 함수(Loss Function)를 최소화(Minimization)하는 방향으로 계수를 자동 학습하는 최초의 기계 학습 패러다임 구현.
+* **4.3 모델의 한계점:**
+  * 입력 피처 간의 상호작용이 비선형적이거나 고차원 구조인 이미지, 자연어 등의 데이터 모델링 시 결정 경계가 단순하여 심각한 성능 저하(Underfitting) 발생.
 
 ```python
-# [Code Example] 전통적 머신러닝의 대표적인 모델 비교 분석 (scikit-learn 사용)
+# [Code Example] 통계적 회귀 학습 및 실시간 예측 시뮬레이터
+import ipywidgets as widgets
+from IPython.display import display, HTML
 import numpy as np
+
+# 가상 훈련 데이터 정의
+study_hours = np.array([1, 2, 3, 4, 6, 8, 10])
+scores = np.array([15, 32, 45, 58, 75, 88, 98])
+
+# 분석적 해(OLS)를 통해 선형 회귀 학습 (y = w * x + b)
+x_mean = np.mean(study_hours)
+y_mean = np.mean(scores)
+w = np.sum((study_hours - x_mean) * (scores - y_mean)) / np.sum((study_hours - x_mean) ** 2)
+b = y_mean - w * x_mean
+
+def predict(x):
+    pred = w * x + b
+    return min(max(pred, 0), 100) # 점수 범위 [0, 100] 제한
+
+# 시각화 함수: matplotlib 차트 생성 후 HTML base64 렌더링
+def draw_regression_chart(target_x, target_y):
+    import matplotlib.pyplot as plt
+    import io
+    import base64
+    
+    plt.figure(figsize=(6, 3.5))
+    plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
+    
+    # 훈련 데이터 산점도
+    plt.scatter(study_hours, scores, color='#2563eb', s=60, label='Training Data')
+    
+    # 회귀선 그리기
+    line_x = np.linspace(0, 12, 100)
+    line_y = [min(max(w * x + b, 0), 100) for x in line_x]
+    plt.plot(line_x, line_y, color='#ef4444', linewidth=2, label='Linear Regression Line')
+    
+    # 예측 목표 포인트
+    plt.scatter([target_x], [target_y], color='#10b981', s=120, zorder=5, label='Your Prediction')
+    plt.annotate(f"({target_x}h, {target_y:.1f}pts)", 
+                 xy=(target_x, target_y), 
+                 xytext=(target_x - 2.5, target_y + 8 if target_y < 80 else target_y - 12),
+                 bbox=dict(boxstyle="round,pad=0.3", fc="#e0f2fe", ec="#0284c7", lw=1),
+                 weight='bold', fontsize=9)
+    
+    plt.title("Study Hours vs Exam Score Regression", fontsize=11, fontweight='bold', pad=10)
+    plt.xlabel("Study Hours (X)", fontsize=9)
+    plt.ylabel("Expected Score (Y)", fontsize=9)
+    plt.xlim(0, 12)
+    plt.ylim(0, 110)
+    plt.legend(loc='lower right', fontsize=8)
+    plt.tight_layout()
+    
+    # 이미지를 base64로 인코딩하여 HTML로 전달
+    buf = io.BytesIO()
+    plt.savefig(buf, format='png', dpi=150)
+    plt.close()
+    buf.seek(0)
+    img_str = base64.b64encode(buf.read()).decode('utf-8')
+    return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 500px;" />'
+
+output_area = widgets.Output()
+slider = widgets.FloatSlider(
+    value=5.0,
+    min=0.0,
+    max=11.0,
+    step=0.5,
+    description='공부 시간(h):',
+    continuous_update=True,
+    style={'description_width': 'initial'},
+    layout=widgets.Layout(width='80%')
+)
+
+def update_prediction(change):
+    x = change['new']
+    y_pred = predict(x)
+    
+    with output_area:
+        output_area.clear_output(wait=True)
+        chart_html = draw_regression_chart(x, y_pred)
+        
+        html_str = f"""
+        <div style="font-family: 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 15px; max-width: 600px; margin: 10px 0; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+            <div style="display: flex; gap: 20px; width: 100%; align-items: center; justify-content: space-between; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
+                <div>
+                    <span style="font-size: 0.85em; color: #64748b; font-weight: 600;">모델 추정 관계식</span>
+                    <div style="font-family: monospace; font-size: 1.05em; color: #0f172a; margin-top: 4px;"><strong>Y = {w:.2f} * X + {b:.2f}</strong></div>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 0.85em; color: #64748b; font-weight: 600;">예측 예상 시험 점수</span>
+                    <div style="font-size: 1.4em; color: #10b981; font-weight: 800; margin-top: 2px;">{y_pred:.1f} 점</div>
+                </div>
+            </div>
+            {chart_html}
+        </div>
+        """
+        display(HTML(html_str))
+
+slider.observe(update_prediction, names='value')
+
+# 초기 화면 출력
+display(HTML("<h4 style='color: #1e3a8a;'>📉 통계적 예측기 (공부시간 슬라이더를 움직여 실시간 예측을 확인하세요)</h4>"))
+display(slider)
+display(output_area)
+update_prediction({'new': slider.value})
+```
+
+---
+
+## Section 5: 전통적 기계 학습 (2) - 의사결정 나무 및 랜덤 포레스트 (Decision Tree & Random Forest)
+
+> **💡 핵심 요약:** 특정 기준에 따라 데이터 영역을 순차적으로 분할해 나가는 의사결정 나무와, 다수의 나무 모델을 앙상블하여 예측 일반화 성능을 획기적으로 향상시킨 랜덤 포레스트.
+
+* **5.1 모델 개념 및 작동 원리:**
+  * **의사결정 나무 (Decision Tree):** 데이터 피처들을 정보 획득량(Information Gain, 지니 불순도 등) 기준에 기초하여 나무 가지 형태로 순차 분할.
+  * **랜덤 포레스트 (Random Forest):** 훈련 데이터에서 무작위 복원 추출(Bootstrap)을 한 뒤 다수의 트리 모델을 만들어 결합하는 배깅(Bagging) 기법의 앙상블 모델.
+* **5.2 이전 한계 극복:**
+  * 데이터 전처리가 극도로 용이하며, 선형 및 로지스틱 회귀가 포착하지 못하던 복잡한 비선형 관계를 유연한 다단계 분할을 통해 효율적으로 표현 가능.
+* **5.3 모델의 한계점:**
+  * 트리가 무제한으로 깊어질 경우 훈련 데이터에 심각하게 과적합(Overfitting)될 위험이 존재함. 그리드 형태가 아닌 연속된 이미지나 텍스트 데이터의 특징 벡터들을 고성능으로 표현하는 데 여전히 연산적 어려움이 있음.
+
+```python
+# [Code Example] 의사결정 나무 깊이에 따른 결정 경계 및 과적합 실시간 시뮬레이터
+import ipywidgets as widgets
+from IPython.display import display, HTML
+import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.datasets import make_moons
-from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
+import io
+import base64
+
+# 비선형 Moons 데이터셋 생성
+X_moons, y_moons = make_moons(n_samples=150, noise=0.25, random_state=42)
+
+def draw_decision_boundary(max_depth):
+    clf = DecisionTreeClassifier(max_depth=max_depth, random_state=42)
+    clf.fit(X_moons, y_moons)
+    
+    x_min, x_max = X_moons[:, 0].min() - 0.5, X_moons[:, 0].max() + 0.5
+    y_min, y_max = X_moons[:, 1].min() - 0.5, X_moons[:, 1].max() + 0.5
+    xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02),
+                         np.arange(y_min, y_max, 0.02))
+    
+    Z = clf.predict(np.c_[xx.ravel(), yy.ravel()])
+    Z = Z.reshape(xx.shape)
+    
+    plt.figure(figsize=(6, 4))
+    plt.contourf(xx, yy, Z, alpha=0.3, cmap=plt.cm.coolwarm)
+    
+    scatter_0 = X_moons[y_moons == 0]
+    scatter_1 = X_moons[y_moons == 1]
+    plt.scatter(scatter_0[:, 0], scatter_0[:, 1], color='#ef4444', edgecolors='k', label='Class 0', s=40)
+    plt.scatter(scatter_1[:, 0], scatter_1[:, 1], color='#3b82f6', edgecolors='k', label='Class 1', s=40)
+    
+    plt.title(f"Decision Tree Boundary (Max Depth: {max_depth})", fontsize=11, fontweight='bold', pad=10)
+    plt.xlabel("Feature 1", fontsize=9)
+    plt.ylabel("Feature 2", fontsize=9)
+    plt.legend(loc="upper left", fontsize=8)
+    plt.tight_layout()
+    
+    buf = io.BytesIO()
+    plt.savefig(buf, format='png', dpi=150)
+    plt.close()
+    buf.seek(0)
+    img_str = base64.b64encode(buf.read()).decode('utf-8')
+    return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />'
+
+output_area = widgets.Output()
+depth_slider = widgets.IntSlider(
+    value=3,
+    min=1,
+    max=10,
+    step=1,
+    description='최대 깊이 (Max Depth):',
+    continuous_update=False,
+    style={'description_width': 'initial'},
+    layout=widgets.Layout(width='80%')
+)
+
+def update_tree(change):
+    depth = change['new']
+    with output_area:
+        output_area.clear_output(wait=True)
+        chart_html = draw_decision_boundary(depth)
+        
+        overfitting_warning = ""
+        if depth >= 7:
+            overfitting_warning = """
+            <div style="background-color:#fffbeb; border-left:4px solid #f59e0b; padding:10px; color:#b45309; font-size:0.85em; margin-top:10px;">
+                ⚠️ <strong>과적합(Overfitting) 발생:</strong> 트리가 데이터의 사소한 노이즈까지 학습하여 결정 경계가 지나치게 잘게 쪼개지고 있습니다. 새로운 데이터에 대한 일반화 성능이 떨어질 위험이 높습니다.
+            </div>
+            """
+        elif depth <= 2:
+            overfitting_warning = """
+            <div style="background-color:#eff6ff; border-left:4px solid #3b82f6; padding:10px; color:#1d4ed8; font-size:0.85em; margin-top:10px;">
+                ℹ️ <strong>과소적합(Underfitting) 의심:</strong> 깊이가 너무 얕아 데이터의 전반적인 비선형 구조를 충분히 분류하지 못하고 있습니다.
+            </div>
+            """
+            
+        html_str = f"""
+        <div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+            {chart_html}
+            {overfitting_warning}
+        </div>
+        """
+        display(HTML(html_str))
+
+depth_slider.observe(update_tree, names='value')
+
+display(HTML("<h4 style='color: #1e3a8a;'>🌳 의사결정 나무 시뮬레이터 (슬라이더를 조절하며 과적합을 체험해 보세요)</h4>"))
+display(depth_slider)
+display(output_area)
+update_tree({'new': depth_slider.value})
+```
+
+---
+
+## Section 6: 전통적 기계 학습 (3) - 서포트 벡터 머신 (Support Vector Machine, SVM)
+
+> **💡 핵심 요약:** 결정 경계(Hyperplane)와 이에 인접한 데이터 포인트(Support Vector) 간의 간격(Margin)을 최대화하여 최고의 분류 일반화 경계를 구축하는 강력한 지도학습 모델.
+
+* **6.1 모델 개념 및 커널 트릭:**
+  * **마진 극대화 (Margin Maximization):** 두 클래스 간의 최단 거리를 가진 관측치를 기점으로 서포트 벡터를 식별하고 그 마진을 최대화하는 선을 설계.
+  * **커널 트릭 (Kernel Trick):** 저차원에서 분리하기 어려운 비선형 데이터를 고차원(High Dimension) 특징 공간으로 투사(Mapping)하여 초평면 분류를 가능하게 만드는 연산 (예: RBF 커널).
+* **6.2 이전 한계 극복:**
+  * 선형/로지스틱 회귀가 비선형 비평면 데이터를 전혀 분류하지 못하던 한계를, 커널 함수 연산을 통해 고밀도 비선형 패턴도 정밀하게 사상하여 분류 성공.
+* **6.3 모델의 한계점:**
+  * 대용량 데이터셋에서 가중치 매트릭스 계산 속도가 매우 느리며, 노이즈가 강해 마진 침해가 클 때 규제 인자(C) 및 커널 하이퍼파라미터 조율 난이도가 매우 높음.
+
+```python
+# [Code Example] SVM 초매개변수(C, Gamma) 조절에 따른 마진 및 결정 경계 실시간 시뮬레이터
+import ipywidgets as widgets
+from IPython.display import display, HTML
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
 from sklearn.svm import SVC
-from sklearn.cluster import KMeans
+import io
+import base64
 
-# 1. 시뮬레이션용 데이터셋 생성 (비선형 분포인 두 초승달 모양 데이터)
-X, y = make_moons(n_samples=100, noise=0.15, random_state=42)
+X_svm, y_svm = make_moons(n_samples=100, noise=0.2, random_state=42)
 
-# 2. 각 전통적 머신러닝 모델의 초기화 및 학습
-# (1) 로지스틱 회귀 (선형 경계 분류)
-lr_clf = LogisticRegression()
-lr_clf.fit(X, y)
+def draw_svm_boundary(C, gamma):
+    clf = SVC(kernel='rbf', C=C, gamma=gamma, random_state=42)
+    clf.fit(X_svm, y_svm)
+    
+    x_min, x_max = X_svm[:, 0].min() - 0.5, X_svm[:, 0].max() + 0.5
+    y_min, y_max = X_svm[:, 1].min() - 0.5, X_svm[:, 1].max() + 0.5
+    xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02),
+                         np.arange(y_min, y_max, 0.02))
+    
+    Z = clf.decision_function(np.c_[xx.ravel(), yy.ravel()])
+    Z = Z.reshape(xx.shape)
+    
+    plt.figure(figsize=(6, 4))
+    plt.contourf(xx, yy, Z, levels=[-100, 0, 100], alpha=0.3, cmap=plt.cm.coolwarm)
+    plt.contour(xx, yy, Z, colors='k', levels=[-1, 0, 1], alpha=0.8, linestyles=['--', '-', '--'])
+    
+    plt.scatter(X_svm[y_svm == 0][:, 0], X_svm[y_svm == 0][:, 1], color='#ef4444', edgecolors='k', label='Class 0', s=40)
+    plt.scatter(X_svm[y_svm == 1][:, 0], X_svm[y_svm == 1][:, 1], color='#3b82f6', edgecolors='k', label='Class 1', s=40)
+    
+    sv = clf.support_vectors_
+    plt.scatter(sv[:, 0], sv[:, 1], s=100, facecolors='none', edgecolors='#10b981', linewidths=1.5, label='Support Vectors')
+    
+    plt.title(f"SVM Decision Boundary (C: {C}, Gamma: {gamma})", fontsize=11, fontweight='bold', pad=10)
+    plt.xlabel("Feature 1", fontsize=9)
+    plt.ylabel("Feature 2", fontsize=9)
+    plt.legend(loc="upper left", fontsize=8)
+    plt.tight_layout()
+    
+    buf = io.BytesIO()
+    plt.savefig(buf, format='png', dpi=150)
+    plt.close()
+    buf.seek(0)
+    img_str = base64.b64encode(buf.read()).decode('utf-8')
+    return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />'
 
-# (2) 의사결정 나무 (비선형 분할 규칙 학습)
-dt_clf = DecisionTreeClassifier(max_depth=3, random_state=42)
-dt_clf.fit(X, y)
+output_area = widgets.Output()
+c_slider = widgets.FloatLogSlider(value=1.0, base=10, min=-2, max=3, step=1, description='C (규제강도):', layout=widgets.Layout(width='45%'))
+gamma_slider = widgets.FloatLogSlider(value=1.0, base=10, min=-2, max=2, step=0.5, description='Gamma (커널범위):', layout=widgets.Layout(width='45%'))
 
-# (3) 서포트 벡터 머신 (RBF 비선형 커널 기반 분류)
-svm_clf = SVC(kernel='rbf', C=1.0, random_state=42)
-svm_clf.fit(X, y)
+def update_svm(change):
+    C = c_slider.value
+    gamma = gamma_slider.value
+    with output_area:
+        output_area.clear_output(wait=True)
+        chart_html = draw_svm_boundary(C, gamma)
+        
+        info_msg = ""
+        if C >= 100:
+            info_msg = """
+            <div style="background-color:#fef2f2; border-left:4px solid #ef4444; padding:10px; color:#991b1b; font-size:0.85em; margin-top:10px;">
+                ⚠️ <strong>C 값 매우 큼:</strong> 오차를 거의 허용하지 않는 하드 마진(Hard Margin)에 가까워져 복잡한 결정 경계를 생성하지만, 과적합 위험이 있습니다.
+            </div>
+            """
+        elif C <= 0.1:
+            info_msg = """
+            <div style="background-color:#eff6ff; border-left:4px solid #3b82f6; padding:10px; color:#1d4ed8; font-size:0.85em; margin-top:10px;">
+                ℹ️ <strong>C 값 매우 작음:</strong> 오차를 너그럽게 허용하는 소프트 마진(Soft Margin)으로, 결정 경계가 단순해지고 더 많은 마진 위반 데이터가 허용됩니다.
+            </div>
+            """
+            
+        html_str = f"""
+        <div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+            {chart_html}
+            {info_msg}
+        </div>
+        """
+        display(HTML(html_str))
 
-# (4) K-평균 군집화 (비지도 학습 - 라벨 정보 y 없이 학습 진행)
-kmeans = KMeans(n_clusters=2, random_state=42, n_init='auto')
-kmeans.fit(X)
+c_slider.observe(update_svm, names='value')
+gamma_slider.observe(update_svm, names='value')
 
-# 3. 새로운 데이터 샘플 [[0.5, 0.0]]에 대한 예측 수행 및 결과 출력
-test_data = np.array([[0.5, 0.0]])
+display(HTML("<h4 style='color: #1e3a8a;'>⚡ SVM 초매개변수 대시보드 (C와 Gamma 조절에 따른 서포트 벡터 변화 관찰)</h4>"))
+display(widgets.HBox([c_slider, gamma_slider]))
+display(output_area)
+update_svm(None)
+```
 
-lr_pred = lr_clf.predict(test_data)
-dt_pred = dt_clf.predict(test_data)
-svm_pred = svm_clf.predict(test_data)
-kmeans_pred = kmeans.predict(test_data)
+---
 
-print("=== [[0.5, 0.0]] 가상 데이터 예측 비교 ===")
-print(f"1) 로지스틱 회귀 예측 클래스: {lr_pred[0]}")
-print(f"2) 의사결정 나무 예측 클래스: {dt_pred[0]}")
-print(f"3) 서포트 벡터 머신 예측 클래스: {svm_pred[0]}")
-print(f"4) K-Means 군집화 군집 인덱스: {kmeans_pred[0]} (라벨 없는 상태 분류)")
+## Section 7: 전통적 기계 학습 (4) - K-평균 군집화 (K-Means Clustering)
+
+> **💡 핵심 요약:** 레이블(정답)이 없는 데이터셋을 사전에 정의한 군집 수($K$)에 맞추어 유사성(유클리드 거리)만을 기준으로 자율 군집화하는 대표적 비지도 학습 알고리즘.
+
+* **7.1 모델 개념 및 작동 단계:**
+  * **거리 기반 자율 군집화:** 임의의 중심점(Centroid)을 지정한 후, 각 데이터 포인트를 가장 가까운 중심점에 할당하고(할당), 할당된 데이터들의 평균 위치로 중심점을 이동(업데이트)하는 과정을 수렴할 때까지 반복.
+* **7.2 이전 한계 극복:**
+  * 지도학습의 고질적 한계인 레이블링 구축 비용을 전면 극복하고, 데이터 고유의 기하학적 분포 특성만을 기반으로 유사 그룹군을 자율 분류 가능.
+* **7.3 모델의 한계점:**
+  * 초기 설정한 K 값과 초기 중심점 배치 위치에 수렴 성능이 극도로 좌절되기 쉬우며, 원형/타원형이 아닌 복잡하고 구불구불한 비선형 기하학적 모양의 클러스터 분리에는 한계가 존재함.
+
+```python
+# [Code Example] K-평균(K-Means) 군집화 중심점 이동 및 수렴 실시간 시뮬레이터
+import ipywidgets as widgets
+from IPython.display import display, HTML
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+from sklearn.metrics import pairwise_distances_argmin
+import io
+import base64
+
+# 클러스터용 데이터셋 고정 생성
+X_cluster, _ = make_blobs(n_samples=150, centers=3, cluster_std=0.8, random_state=101)
+
+# 상태 저장용 글로벌 변수
+centroids = None
+labels = None
+k_val = 3
+step_count = 0
+
+def init_kmeans(k):
+    global centroids, labels, k_val, step_count
+    k_val = k
+    step_count = 0
+    np.random.seed(42)
+    idx = np.random.choice(len(X_cluster), k_val, replace=False)
+    centroids = X_cluster[idx]
+    labels = np.zeros(len(X_cluster), dtype=int)
+
+def step_kmeans():
+    global centroids, labels, step_count
+    new_labels = pairwise_distances_argmin(X_cluster, centroids)
+    new_centroids = np.array([X_cluster[new_labels == i].mean(axis=0) if np.sum(new_labels == i) > 0 else centroids[i] for i in range(k_val)])
+    is_converged = np.allclose(centroids, new_centroids) and np.array_equal(labels, new_labels)
+    centroids = new_centroids
+    labels = new_labels
+    step_count += 1
+    return is_converged
+
+def draw_kmeans():
+    plt.figure(figsize=(6, 4))
+    colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6']
+    
+    for i in range(k_val):
+        points = X_cluster[labels == i]
+        if len(points) > 0:
+            plt.scatter(points[:, 0], points[:, 1], color=colors[i % len(colors)], edgecolors='k', alpha=0.6, s=30, label=f"Cluster {i+1}")
+        plt.scatter(centroids[i, 0], centroids[i, 1], color=colors[i % len(colors)], marker='X', s=200, edgecolors='k', linewidths=2, zorder=10)
+        
+    plt.title(f"K-Means Clustering (K: {k_val}, Step: {step_count})", fontsize=11, fontweight='bold', pad=10)
+    plt.xlabel("Feature 1", fontsize=9)
+    plt.ylabel("Feature 2", fontsize=9)
+    plt.legend(loc="upper right", fontsize=8)
+    plt.tight_layout()
+    
+    buf = io.BytesIO()
+    plt.savefig(buf, format='png', dpi=150)
+    plt.close()
+    buf.seek(0)
+    img_str = base64.b64encode(buf.read()).decode('utf-8')
+    return f'<img src="data:image/png;base64,{img_str}" style="border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 480px;" />'
+
+output_area = widgets.Output()
+k_slider = widgets.IntSlider(value=3, min=2, max=5, step=1, description='K (군집 수):', layout=widgets.Layout(width='50%'))
+next_btn = widgets.Button(description="다음 수렴 단계 진행", button_style='info', icon='forward', layout=widgets.Layout(width='180px'))
+reset_btn = widgets.Button(description="중심점 리셋", button_style='warning', icon='refresh', layout=widgets.Layout(width='120px'))
+
+def on_k_change(change):
+    init_kmeans(change['new'])
+    update_display(False)
+
+k_slider.observe(on_k_change, names='value')
+
+def on_next_click(b):
+    converged = step_kmeans()
+    update_display(converged)
+
+next_btn.on_click(on_next_click)
+
+def on_reset_click(b):
+    init_kmeans(k_slider.value)
+    update_display(False)
+
+reset_btn.on_click(on_reset_click)
+
+def update_display(converged):
+    with output_area:
+        output_area.clear_output(wait=True)
+        chart_html = draw_kmeans()
+        
+        status_msg = ""
+        if converged:
+            status_msg = """
+            <div style="background-color:#dbeafe; border-left:4px solid #1e40af; padding:10px; color:#1e40af; font-size:0.85em; margin-top:10px; font-weight:bold;">
+                🎉 K-Means 수렴 완료! 더 이상 중심점과 배정이 변하지 않습니다.
+            </div>
+            """
+        else:
+            status_msg = f"""
+            <div style="color:#64748b; font-size:0.85em; margin-top:10px; font-style:italic;">
+                중심점과 할당이 움직이고 있습니다. [다음 수렴 단계 진행]을 계속 눌러보세요.
+            </div>
+            """
+            
+        html_str = f"""
+        <div style="font-family: sans-serif; display: flex; flex-direction: column; align-items: center; gap: 5px; max-width: 550px; margin: 10px 0; padding: 15px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+            {chart_html}
+            {status_msg}
+        </div>
+        """
+        display(HTML(html_str))
+
+init_kmeans(k_slider.value)
+
+display(HTML("<h4 style='color: #1e3a8a;'>🧩 K-평균 군집화 자율 학습 (K 값을 정하고 단계별 수렴을 진행하세요)</h4>"))
+display(widgets.HBox([k_slider, next_btn, reset_btn], layout=widgets.Layout(align_items='center', gap='10px')))
+display(output_area)
+update_display(False)
 ```
 
 
 ---
 
-## Section 7: 인공 신경망 (Artificial Neural Network)
+## Section 8: 인공 신경망 (Artificial Neural Network)
 
 > **💡 핵심 요약:** 생물학적 뉴런의 동작 메커니즘을 모방한 기초적 계산 노드 설계. 데이터의 가중합 및 임계 활성화를 통해 다차원 신호를 조절하는 아키텍처 수립.
 
@@ -767,7 +1167,7 @@ print(f"활성화 함수 통과 후 출력값: {output.item():.4f}")
 
 ---
 
-## Section 8: 단층 퍼셉트론 (Perceptron, 1957년)
+## Section 9: 단층 퍼셉트론 (Perceptron, 1957년)
 
 > **💡 핵심 요약:** 프랑크 로젠블랫에 의해 제안된 가중치 자동 업데이트 학습 규칙 도입. 단일 결정 경계를 사용하는 이진 분류 기법으로, 선형 분리 불가능성(XOR 문제) 한계가 있었음.
 
@@ -829,7 +1229,7 @@ with torch.no_grad():
 
 ---
 
-## Section 9: 다층 퍼셉트론 (MLP - Multi-Layer Perceptron, 1980년대)
+## Section 10: 다층 퍼셉트론 (MLP - Multi-Layer Perceptron, 1980년대)
 
 > **💡 핵심 요약:** 단층 퍼셉트론의 선형 분리 불가능(XOR 문제) 한계를 다층 구조와 오차 역전파(Backpropagation) 알고리즘으로 해결함.
 
@@ -884,7 +1284,7 @@ with torch.no_grad():
 
 ---
 
-## Section 10: 합성곱 신경망 (CNN - Convolutional Neural Networks, 1990년대~2010년대)
+## Section 11: 합성곱 신경망 (CNN - Convolutional Neural Networks, 1990년대~2010년대)
 
 > **💡 핵심 요약:** 이미지의 공간 정보 유실 문제를 합성곱(Convolution)과 풀링(Pooling) 연산을 통한 로컬 특징 추출로 해결하여 시각 분야 혁신을 주도함.
 
@@ -926,7 +1326,7 @@ print("풀링 결과 데이터:\n", pool_output.squeeze().detach().numpy())
 
 ---
 
-## Section 11: 순환 신경망 및 LSTM (RNN & LSTM, 1990년대~2010년대)
+## Section 12: 순환 신경망 및 LSTM (RNN & LSTM, 1990년대~2010년대)
 
 > **💡 핵심 요약:** 시계열 및 텍스트 등 가변 길이 순차 데이터를 순환 연결 구조로 해결하되, 장기 의존성(Long-term dependency) 소실 한계를 게이트 구조(Cell State)의 LSTM으로 극복함.
 
@@ -963,7 +1363,7 @@ print("최종 은닉 상태 값 샘플 (앞쪽 5개 값):", hn[0, 0, :5].detach(
 
 ---
 
-## Section 12: Seq2Seq와 어텐션 메커니즘 (Seq2Seq & Attention, 2014~2015년)
+## Section 13: Seq2Seq와 어텐션 메커니즘 (Seq2Seq & Attention, 2014~2015년)
 
 > **💡 핵심 요약:** 인코더-디코더의 고정 크기 컨텍스트 벡터 병목 현상을 입력 시퀀스의 모든 시점 상태를 가중 평가하는 어텐션(Attention) 메커니즘으로 해결함.
 
@@ -1003,7 +1403,7 @@ print("도출된 가중 컨텍스트 벡터 크기:", list(context_vector.shape)
 
 ---
 
-## Section 13: 트랜스포머 (Transformer, 2017년)
+## Section 14: 트랜스포머 (Transformer, 2017년)
 
 > **💡 핵심 요약:** 순환 신경망(RNN)을 전면 배제하고 자가 어텐션(Self-Attention)과 멀티헤드 어텐션 구조만을 사용하여 시퀀스 내 병렬 연산 및 장거리 문맥 학습을 완성함.
 
@@ -1037,7 +1437,7 @@ print("어텐션 가중치 크기 (배치, 시퀀스, 시퀀스):", list(attn_ou
 
 ---
 
-## Section 14: 대규모 언어 모델의 태동 (BERT & GPT, 2018~2019년)
+## Section 15: 대규모 언어 모델의 태동 (BERT & GPT, 2018~2019년)
 
 > **💡 핵심 요약:** 트랜스포머 블록을 기반으로 무라벨 대용량 데이터 사전 학습(Pre-training) 후 다운스트림 태스크에 미세 조정(Fine-tuning)하는 이중 단계 학습 패러다임 도입.
 
