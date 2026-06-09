@@ -2356,7 +2356,7 @@ display(title_seq, ui_seq, out_seq)
 
 ---
 
-## Section 13: Seq2Seq와 어텐션 메커니즘 (Seq2Seq & Attention, 2014~2015년)
+## Section 14: Seq2Seq와 어텐션 메커니즘 (Seq2Seq & Attention, 2014~2015년)
 
 > **💡 핵심 요약:** 인코더-디코더의 고정 크기 컨텍스트 벡터 병목 현상을 입력 시퀀스의 모든 시점 상태를 가중 평가하는 어텐션(Attention) 메커니즘으로 해결함.
 
@@ -2531,7 +2531,7 @@ display(title_attn, ui_attn, out_attn)
 
 ---
 
-## Section 14: 트랜스포머 (Transformer, 2017년)
+## Section 15: 트랜스포머 (Transformer, 2017년)
 
 > **💡 핵심 요약:** 순환 신경망(RNN)을 전면 배제하고 자가 어텐션(Self-Attention)과 멀티헤드 어텐션 구조만을 사용하여 시퀀스 내 병렬 연산 및 장거리 문맥 학습을 완성함.
 
@@ -2707,7 +2707,7 @@ display(title_trans, ui_trans, out_trans)
 
 ---
 
-## Section 15: 대규모 언어 모델의 태동 (BERT & GPT, 2018~2019년)
+## Section 16: 대규모 언어 모델의 태동 (BERT & GPT, 2018~2019년)
 
 > **💡 핵심 요약:** 트랜스포머 블록을 기반으로 무라벨 대용량 데이터 사전 학습(Pre-training) 후 다운스트림 태스크에 미세 조정(Fine-tuning)하는 이중 단계 학습 패러다임 도입.
 
@@ -2871,7 +2871,7 @@ display(title_llm, ui_llm, out_llm)
 
 ---
 
-## Section 16: 변이형 오토인코더 (VAE - Variational Autoencoder, 2013년~)
+## Section 17: 변이형 오토인코더 (VAE - Variational Autoencoder, 2013년~)
 
 > **💡 핵심 요약:** 인코더를 통해 데이터를 가우시안 확률 분포(Latent Space)로 사상하고, 디코더를 통해 이를 다시 재구성하며 평균(Mean)과 분산(Variance)을 학습하는 방식. 재구성 오차(Reconstruction Loss)와 KL 발산(KL Divergence) 손실 함수를 결합한 최초의 현대 확률론적 생성 모델.
 
@@ -3007,7 +3007,7 @@ display(title_widget, ui, out)
 
 ---
 
-## Section 17: 생성적 적대 신경망 (GAN - Generative Adversarial Networks, 2014년~)
+## Section 18: 생성적 적대 신경망 (GAN - Generative Adversarial Networks, 2014년~)
 
 > **💡 핵심 요약:** 생성기(Generator)와 판별기(Discriminator)가 Minimax Game 목적 함수를 가지고 적대적으로 경쟁하며 진짜 같은 가짜 데이터를 모사하는 원리.
 
@@ -3218,7 +3218,7 @@ update_gan_dashboard()
 
 ---
 
-## Section 18: 자기회귀 생성 모델과 흐름 기반 모델 (Autoregressive & Flow-based Models)
+## Section 19: 자기회귀 생성 모델과 흐름 기반 모델 (Autoregressive & Flow-based Models)
 
 > **💡 핵심 요약:** 이전 토큰들에 의존해 다음 토큰을 순차적으로 생성하는 자기회귀 모델(PixelCNN, GPT 등)과, 가역 함수(Invertible function)와 자코비안 행렬식(Jacobian determinant)을 이용해 데이터 분포를 단순 가우시안으로 변환/복원하는 흐름 기반 생성 모델(Normalizing Flows, RealNVP).
 
@@ -3343,7 +3343,7 @@ display(title_flow, ui_flow, out_flow)
 
 ---
 
-## Section 19: 확산 모델 (Diffusion Models, 2020년~)
+## Section 20: 확산 모델 (Diffusion Models, 2020년~)
 
 > **💡 핵심 요약:** 마르코프 체인 기반의 전방향 노이즈 추가(Forward process)와 U-Net 기반의 역방향 노이즈 제거(Reverse process) 과정을 학습하여 고품질 이미지를 복원하는 DDPM 및 DDIM.
 
@@ -3466,7 +3466,7 @@ display(title_diff, ui_diff, out_diff)
 
 ---
 
-## Section 20: 현대 상용 폐쇄형 LLM (Proprietary Commercial LLMs)
+## Section 21: 현대 상용 폐쇄형 LLM (Proprietary Commercial LLMs)
 
 > **💡 핵심 요약:** OpenAI GPT-4o, o1의 추론(Reasoning/Reinforcement Learning CoT) 아키텍처, Google Gemini 1.5의 네이티브 멀티모달 및 200만 토큰 컨텍스트 윈도우, Anthropic Claude 3.5 Sonnet의 코딩 및 프롬프트 최적화 분석.
 
@@ -3650,7 +3650,7 @@ display(title_api, ui_api, out_api)
 
 ---
 
-## Section 21: 오픈 가중치 언어 모델 (Open-weights LLMs)
+## Section 22: 오픈 가중치 언어 모델 (Open-weights LLMs)
 
 > **💡 핵심 요약:** Meta LLaMA 3.1/3.2, Google Gemma 2, Mistral MoE 등 공개 가중치 모델의 최적화 핵심(RoPE 위치 인코딩, GQA 그룹 쿼리 어텐션, Sparse MoE 등).
 
@@ -3801,7 +3801,7 @@ display(title_local_llm, ui_local_llm)
 
 ---
 
-## Section 22: LLM의 실용적 진화 - 검색 증강 생성 및 에이전트 (RAG & AI Agents)
+## Section 23: LLM의 실용적 진화 - 검색 증강 생성 및 에이전트 (RAG & AI Agents)
 
 > **💡 핵심 요약:** 외부 지식 베이스(Vector DB)를 연동하여 모델의 할루시네이션(Hallucination)을 줄이는 <b>RAG(Retrieval-Augmented Generation)</b>와, 목표 달성을 위해 도구(Tools)를 자율 호출하고 계획을 수립하는 **AI Agent(ReAct, Tool-use)** 패러다임.
 
