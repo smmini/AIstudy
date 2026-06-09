@@ -1,0 +1,37 @@
+<!-- TEMPLATE: section_title -->
+<h4 class="section-title">텍스트 임베딩 벡터 유사도 검색 시뮬레이터</h4>
+
+<!-- TEMPLATE: main_header -->
+<div class="rag-container">
+    <div class="rag-header">
+        🔎 RAG 시맨틱 검색 엔진 작동 로그
+    </div>
+    <div class="rag-body">
+        <div class="step-box">
+            <strong>[1] 사용자 질문 벡터 변환 완료:</strong><br>
+            <code class="query-vector">{query_vector}</code>
+        </div>
+        <div class="step-box">
+            <strong>[2] Vector DB 문서들과 코사인 유사도 계산:</strong>
+        </div>
+
+<!-- TEMPLATE: doc_result -->
+        <div class="doc-box" style="border-left: 4px solid {color};">
+            <div style="display: flex; justify-content: space-between;">
+                <span class="doc-text">{doc}</span>
+                <span class="doc-sim" style="color: {color};">유사도: {sim}</span>
+            </div>
+        </div>
+
+<!-- TEMPLATE: main_footer -->
+        <div class="final-result">
+            <strong>[3] 최종 검색 결과 (가장 유사한 문서):</strong><br>
+            <div class="best-doc">
+                💡 "{best_doc}"
+            </div>
+            <div class="helper-text">
+                * 이제 LLM은 이 문서를 프롬프트에 포함하여(RAG) 사용자에게 정확한 답변을 생성합니다.
+            </div>
+        </div>
+    </div>
+</div>

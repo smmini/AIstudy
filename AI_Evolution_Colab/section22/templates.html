@@ -1,32 +1,32 @@
-<!-- TEMPLATE: rag_report_html -->
-<div style="background-color: #0f172a; padding: 20px; border-radius: 8px; border: 1.5px solid #06b6d4; font-family: sans-serif; color: #ffffff; line-height: 1.6;">
-    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 8px; margin-bottom: 15px; display: flex; justify-content: space-between;">
-        <span style="color: #06b6d4; font-weight: bold; font-size: 15px;">🔍 Step 1: Retrieval Vector Matcher</span>
-        <span style="color: #38bdf8; font-size: 12px;">Top 1 Similarity Score: {top_sim:.3f}</span>
-    </div>
+<!-- TEMPLATE: loading_weight -->
+<p style='color: #ffb74d;'>⏳ Loading weight files & setting up model pipeline (Wait for a moment)...</p>
 
-    <div style="background-color: #1e293b; padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 13px;">
-        <strong style="color: #38bdf8;">[Selected Knowledge Base Document]</strong><br/>
-        <span style="font-weight: bold; color: #e2e8f0;">{topic}</span> - {content}
-    </div>
+<!-- TEMPLATE: processing_query -->
+<p style='color: #00e5ff;'>⚙️ Local CPU/GPU processing generation query...</p>
 
-    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 8px; margin-bottom: 15px;">
-        <span style="color: #06b6d4; font-weight: bold; font-size: 15px;">📝 Step 2: Prompt Synthesizer</span>
+<!-- TEMPLATE: report_html -->
+<div style="background-color: #171821; padding: 18px; border-radius: 8px; border: 1.5px solid #00c853; font-family: sans-serif; color: #ffffff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c3e50; padding-bottom: 8px; margin-bottom: 12px;">
+        <h4 style="color: #00e676; margin: 0;">🌐 Qwen2.5-0.5B-Instruct Local Inference Report</h4>
+        <span style="font-size: 11px; background-color: #2e7d32; padding: 3px 8px; border-radius: 12px; color: white;">Device: {device}</span>
     </div>
-    <pre style="background-color: #020617; padding: 10px; border-radius: 5px; color: #94a3b8; font-size: 11px; font-family: monospace; white-space: pre-wrap; margin-bottom: 15px;">{rag_prompt}</pre>
-
-    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 8px; margin-bottom: 15px; display: flex; justify-content: space-between;">
-        <span style="color: #06b6d4; font-weight: bold; font-size: 15px;">🤖 Step 3: LLM Generation</span>
-        <span style="color: #10b981; font-size: 11px;">RAG Model Source: {source}</span>
+    <div style="margin-bottom: 12px; font-size: 13px; line-height: 1.5;">
+        <strong style="color: #8be9fd;">Prompt:</strong> {prompt}<br/>
+        <strong style="color: #ff79c6;">Generated Text:</strong>
+        <p style="background-color: #0e0f14; padding: 12px; border-radius: 5px; margin: 5px 0; color: #f8f8f2; border: 1px solid #252839; white-space: pre-wrap;">{response}</p>
     </div>
-    <div style="background-color: #0c0d14; padding: 15px; border-radius: 6px; border: 1px solid #1e293b;">
-        <p style="margin: 0; color: #34d399; font-size: 14px; font-weight: bold;">[Augmented LLM Response]</p>
-        <p style="margin: 8px 0 0 0; color: #f8fafc; font-size: 13px;">{response_text}</p>
+    <div style="display: flex; gap: 20px; font-size: 11px; color: #a9b7c6;">
+        <span>⏱️ Setup Time: {load_duration:.2f}s (first-time cached)</span>
+        <span>⚡ Generation Speed: {tps:.1f} tokens/s</span>
+        <span>🔢 Output: {tokens_generated} tokens</span>
     </div>
 </div>
 
-<!-- TEMPLATE: title_rag -->
-<div style="background: linear-gradient(135deg, #006064, #00838f); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
-    <h3 style="color: white; margin: 0; font-family: 'Helvetica Neue', sans-serif;">Search-Augmented Generation (RAG) Architecture Simulator</h3>
-    <p style="color: #e0f7fa; margin: 5px 0 0 0; font-size: 13px;">질문과 가장 유사도가 높은 Local KB 정보를 추출하고 최종 프롬프트를 조립하여 거짓(환각) 없는 신뢰 답변을 합성합니다.</p>
+<!-- TEMPLATE: error_msg -->
+<p style='color: #ff5252;'>❌ Error occurred during local inference: {error}</p>
+
+<!-- TEMPLATE: title_local_llm -->
+<div style="background: linear-gradient(135deg, #1b5e20, #00c853); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: 'Helvetica Neue', sans-serif;">Open-Weights Local LLM Playground</h3>
+    <p style="color: #e8f5e9; margin: 5px 0 0 0; font-size: 13px;">경량 Qwen2.5-0.5B 가중치를 가져와 다운타임이나 API 외부 연동 없이 본인의 CPU 장치로 독자 실행합니다.</p>
 </div>

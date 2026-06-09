@@ -1,5 +1,27 @@
-<!-- TEMPLATE: title_attn -->
-<div style="background: linear-gradient(135deg, #4a148c, #7b1fa2); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
-    <h3 style="color: white; margin: 0; font-family: sans-serif;">Translation Alignment Attention Mapping</h3>
-    <p style="color: #e1bee7; margin: 5px 0 0 0; font-size: 13px;">디코더 단어를 한 단계씩 넘기며 소스 인코더 문장의 어떤 성분을 가장 강하게 응시하는지 연결선을 관찰하세요.</p>
+<!-- TEMPLATE: section_title -->
+<h4 class="section-title">🧠 Word2Vec 임베딩 실습 결과</h4>
+
+<!-- TEMPLATE: main -->
+<div class="embedding-container">
+    <div class="result-box">
+        <strong>1. 단어 간 코사인 유사도:</strong><br>
+        <div class="highlight-box">
+            '왕'과 '여왕'의 유사도: <span class="highlight-text">{similarity}</span>
+        </div>
+    </div>
+    
+    <div class="result-box">
+        <strong>2. '과일'과 가장 유사한 단어:</strong><br>
+        <ul class="highlight-list">
+            {similar_words_list}
+        </ul>
+    </div>
+    
+    <div class="result-box">
+        <strong>3. '사과'의 10차원 밀집 벡터(Dense Vector):</strong><br>
+        <div class="vector-box">
+            {vector_str}
+        </div>
+        <p class="helper-text">* 원핫 인코딩([0,0,1,0...])과 달리 모든 차원에 실숫값을 가지며 의미를 분산 저장합니다.</p>
+    </div>
 </div>

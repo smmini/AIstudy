@@ -1,32 +1,62 @@
-<!-- TEMPLATE: loading_weight -->
-<p style='color: #ffb74d;'>⏳ Loading weight files & setting up model pipeline (Wait for a moment)...</p>
+<!-- TEMPLATE: reasoning_html -->
+<div style="background-color: #2b2b36; border-left: 4px solid #ffab40; padding: 10px; margin: 10px 0; border-radius: 4px;">
+    <span style="color: #ffab40; font-weight: bold;">🧠 o1 Reasoning Path (Thought Process):</span>
+    <ul style="color: #d1d1e0; font-size: 12px; margin: 5px 0 0 15px; padding: 0;">
+        <li>Analyzing requested FFT task complexity. (0.8s)</li>
+        <li>Identifying optimum algorithmic approach (Cooley-Tukey Radix-2). (1.2s)</li>
+        <li>Formulating Python implementation code structures. (1.5s)</li>
+        <li>Verifying code completeness and constraints checking. (1.0s)</li>
+    </ul>
+</div>
 
-<!-- TEMPLATE: processing_query -->
-<p style='color: #00e5ff;'>⚙️ Local CPU/GPU processing generation query...</p>
+<!-- TEMPLATE: display_html -->
+<div style="background-color: #1e1e2f; padding: 20px; border-radius: 8px; border: 1px solid #3d3d5c; font-family: 'Consolas', monospace; color: #f8f8f2;">
+    <div style="border-bottom: 2px solid #3d3d5c; padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between;">
+        <span style="color: #50fa7b; font-weight: bold;">⚡ API Status: 200 OK</span>
+        <span style="color: #8be9fd;">Latency: {calc_latency:.2f}s</span>
+    </div>
 
-<!-- TEMPLATE: report_html -->
-<div style="background-color: #171821; padding: 18px; border-radius: 8px; border: 1.5px solid #00c853; font-family: sans-serif; color: #ffffff;">
-    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c3e50; padding-bottom: 8px; margin-bottom: 12px;">
-        <h4 style="color: #00e676; margin: 0;">🌐 Qwen2.5-0.5B-Instruct Local Inference Report</h4>
-        <span style="font-size: 11px; background-color: #2e7d32; padding: 3px 8px; border-radius: 12px; color: white;">Device: {device}</span>
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 13px; color: #f8f8f2;">
+        <tr style="border-bottom: 1px solid #282a36;">
+            <td style="padding: 5px; font-weight: bold; color: #ff79c6;">Selected Model</td>
+            <td style="padding: 5px;">{model_name}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #282a36;">
+            <td style="padding: 5px; font-weight: bold; color: #ff79c6;">Usage Tokens</td>
+            <td style="padding: 5px;">Input: {in_tokens} tokens | Output: {out_tokens} tokens</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #282a36;">
+            <td style="padding: 5px; font-weight: bold; color: #ff79c6;">Total Cost</td>
+            <td style="padding: 5px; color: #f1fa8c; font-weight: bold;">${total_cost:.5f}</td>
+        </tr>
+    </table>
+
+    {reasoning_html}
+
+    <div style="background-color: #282a36; padding: 12px; border-radius: 5px; margin-bottom: 15px; max-height: 150px; overflow-y: auto;">
+        <span style="color: #6272a4;">// Request Payload (JSON)</span>
+        <pre style="margin: 5px 0 0 0; font-size: 11px; color: #a4b9df; white-space: pre-wrap;">{json_payload}</pre>
     </div>
-    <div style="margin-bottom: 12px; font-size: 13px; line-height: 1.5;">
-        <strong style="color: #8be9fd;">Prompt:</strong> {prompt}<br/>
-        <strong style="color: #ff79c6;">Generated Text:</strong>
-        <p style="background-color: #0e0f14; padding: 12px; border-radius: 5px; margin: 5px 0; color: #f8f8f2; border: 1px solid #252839; white-space: pre-wrap;">{response}</p>
-    </div>
-    <div style="display: flex; gap: 20px; font-size: 11px; color: #a9b7c6;">
-        <span>⏱️ Setup Time: {load_duration:.2f}s (first-time cached)</span>
-        <span>⚡ Generation Speed: {tps:.1f} tokens/s</span>
-        <span>🔢 Output: {tokens_generated} tokens</span>
+
+    <div style="background-color: #0c0d14; padding: 15px; border-radius: 5px; border: 1px solid #2e3047;">
+        <span style="color: #ff79c6; font-weight: bold;">[Mock Model Output Response]</span>
+        <p style="margin: 8px 0 0 0; color: #f8f8f2; font-size: 13px; line-height: 1.6;">
+            Here is a fast implementation of the Cooley-Tukey Radix-2 FFT algorithm in Python:<br/><br/>
+            <code style="color: #50fa7b; font-size: 12px;">
+            def fft(x):<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;N = len(x)<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;if N &lt;= 1: return x<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;even = fft(x[0::2])<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;odd = fft(x[1::2])<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;T = [np.exp(-2j * np.pi * k / N) * odd[k] for k in range(N // 2)]<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;return [even[k] + T[k] for k in range(N // 2)] + [even[k] - T[k] for k in range(N // 2)]
+            </code>
+        </p>
     </div>
 </div>
 
-<!-- TEMPLATE: error_msg -->
-<p style='color: #ff5252;'>❌ Error occurred during local inference: {error}</p>
-
-<!-- TEMPLATE: title_local_llm -->
-<div style="background: linear-gradient(135deg, #1b5e20, #00c853); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
-    <h3 style="color: white; margin: 0; font-family: 'Helvetica Neue', sans-serif;">Open-Weights Local LLM Playground</h3>
-    <p style="color: #e8f5e9; margin: 5px 0 0 0; font-size: 13px;">경량 Qwen2.5-0.5B 가중치를 가져와 다운타임이나 API 외부 연동 없이 본인의 CPU 장치로 독자 실행합니다.</p>
+<!-- TEMPLATE: title_api -->
+<div style="background: linear-gradient(135deg, #1a237e, #3f51b5); padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 10px;">
+    <h3 style="color: white; margin: 0; font-family: 'Helvetica Neue', sans-serif;">Proprietary LLM API Trace Dashboard</h3>
+    <p style="color: #c5cae9; margin: 5px 0 0 0; font-size: 13px;">모델 간 토큰 과금 정책, 레이턴시 병목 구조 및 o1의 생각 고리 생성 메커니즘을 상세히 시뮬레이션합니다.</p>
 </div>
