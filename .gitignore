@@ -226,3 +226,4 @@ debug_cells.txt
 scripts_and_temp/
 paths_to_delete.txt
 cleanup_git.py
+docs
